@@ -7,6 +7,7 @@
 import { createServer as createHttpServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 
+import { brandRedirect } from "./brand.js";
 import { createServer } from "./server.js";
 import { callsWriteTool } from "./tools/shared/toolSafety.js";
 import { runWithRemoteContext, setRemoteOnly } from "./utils/getConfig.js";
@@ -76,6 +77,11 @@ export function createRequestHandler(config: HttpConfig, tokens = new TokenCache
 
     if (req.method === "GET" && path === "/healthz") return sendJson(res, 200, { status: "ok" });
     if (req.method === "GET" && wellKnown.has(path)) return sendJson(res, 200, metadata);
+    const brandImage = req.method === "GET" || req.method === "HEAD" ? brandRedirect(path) : undefined;
+    if (brandImage) {
+      res.writeHead(302, { Location: brandImage, "Cache-Control": "public, max-age=86400" });
+      return res.end();
+    }
     if (path !== mcpPath) return sendJson(res, 404, { error: "not_found" });
     // Stateless: no server-to-client stream to open (GET) and no session to end (DELETE).
     if (req.method !== "POST") {
