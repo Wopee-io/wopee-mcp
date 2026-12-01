@@ -9,6 +9,7 @@ import { PromptName } from "./prompts/shared/types.js";
 import { getConfig } from "./utils/getConfig.js";
 import { runWithRequestSignal } from "./utils/requestSignal.js";
 import { safeToolResult } from "./utils/toolOutput.js";
+import { SERVER_ICONS, SERVER_TITLE, SERVER_WEBSITE } from "./brand.js";
 
 /**
  * The Wopee.io MCP server with its tools and prompts: one per stdio process, one per HTTP request
@@ -20,7 +21,10 @@ export function createServer({
 }: { remote?: boolean; readOnly?: boolean } = {}): McpServer {
   const server = new McpServer({
     name: "wopee-mcp",
+    title: SERVER_TITLE,
     version: packageVersion(),
+    websiteUrl: SERVER_WEBSITE,
+    icons: SERVER_ICONS,
   });
 
   // A remote connection is never Commander's Assistant, whatever token it carries.

@@ -7,11 +7,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { SERVER_ICONS } from "./brand.ts";
+
 const SERVER = fileURLToPath(new URL("../build/index.js", import.meta.url));
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
 
-/** The tool names a stdio server started with this env answers tools/list with. */
-async function listTools(env: Record<string, string>): Promise<string[]> {
+type Started = { serverInfo: Record<string, unknown>; tools: string[] };
+
+/** What a stdio server started with this env answers: its serverInfo and the tools/list names. */
+async function start(env: Record<string, string>): Promise<Started> {
   // An empty working directory, so no .env of this checkout is read.
   const cwd = mkdtempSync(join(tmpdir(), "wopee-mcp-server-"));
   // No Wopee.io setting of this shell either: only the ones the test names.
@@ -26,13 +30,15 @@ async function listTools(env: Record<string, string>): Promise<string[]> {
   const exited = new Promise((resolve) => child.on("exit", resolve));
   try {
     const send = (message: object) => child.stdin.write(`${JSON.stringify(message)}\n`);
-    const reply = new Promise<string[]>((resolve, reject) => {
+    let serverInfo: Record<string, unknown> = {};
+    const reply = new Promise<Started>((resolve, reject) => {
       let buffer = "";
       child.stdout.on("data", (chunk: Buffer) => {
         buffer += chunk;
         for (const line of buffer.split("\n").slice(0, -1)) {
           const message = JSON.parse(line);
-          if (message.id === 2) resolve(message.result.tools.map((t: { name: string }) => t.name));
+          if (message.id === 1) serverInfo = message.result.serverInfo;
+          if (message.id === 2) resolve({ serverInfo, tools: message.result.tools.map((t: { name: string }) => t.name) });
         }
         buffer = buffer.slice(buffer.lastIndexOf("\n") + 1);
       });
@@ -54,6 +60,17 @@ async function listTools(env: Record<string, string>): Promise<string[]> {
     rmSync(cwd, { recursive: true, force: true });
   }
 }
+
+const listTools = async (env: Record<string, string>) => (await start(env)).tools;
+
+test("initialize names the server Wopee.io, with its website and icons", async () => {
+  const { serverInfo } = await start({ WOPEE_API_KEY: "key", WOPEE_PROJECT_UUID: "project" });
+
+  assert.equal(serverInfo.name, "wopee-mcp");
+  assert.equal(serverInfo.title, "Wopee.io");
+  assert.equal(serverInfo.websiteUrl, "https://wopee.io/mcp/");
+  assert.deepEqual(serverInfo.icons, SERVER_ICONS);
+});
 
 test("over stdio with a project API key, tools/list has no chat tools", async () => {
   const tools = await listTools({ WOPEE_API_KEY: "key", WOPEE_PROJECT_UUID: "project" });
