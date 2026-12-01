@@ -7,6 +7,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { SERVER_ICONS } from "./brand.ts";
+
 const SERVER = fileURLToPath(new URL("../build/index.js", import.meta.url));
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
 
@@ -67,7 +69,7 @@ test("initialize names the server Wopee.io, with its website and icons", async (
   assert.equal(serverInfo.name, "wopee-mcp");
   assert.equal(serverInfo.title, "Wopee.io");
   assert.equal(serverInfo.websiteUrl, "https://wopee.io/mcp/");
-  assert.ok(Array.isArray(serverInfo.icons) && serverInfo.icons.length === 2);
+  assert.deepEqual(serverInfo.icons, SERVER_ICONS);
 });
 
 test("over stdio with a project API key, tools/list has no chat tools", async () => {
