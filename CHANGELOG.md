@@ -1,3 +1,15 @@
+## [1.41.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.41.0...v1.41.1) (2026-12-01)
+
+
+### Bug Fixes
+
+  **deps:**bump cross-spawn, hono and @hono/node-server past their advisories([43d64e3](https://github.com/Wopee-io/wopee-mcp/commit/43d64e39bfdd5cd04b327715bdcdf5b70f6621bc))
+cross-spawn 7.1.2 fixes GHSA-ghv9-86vm-4v8m (critical). npm-shrinkwrap.json
+is built from this lockfile on publish, so projects that install wopee-mcp
+keep the vulnerable 7.0.6 until a release ships the new pin.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.41.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.40.0...v1.41.0) (2026-11-26)
 
 
