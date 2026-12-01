@@ -1,3 +1,10 @@
+# [1.42.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.41.1...v1.42.0) (2026-12-01)
+
+
+### Features
+
+  **server:**name and icon for MCP clients, plus a favicon on the remote host ([#103](https://github.com/Wopee-io/wopee-mcp/issues/103))([23c25ca](https://github.com/Wopee-io/wopee-mcp/commit/23c25ca1ecc87c2be992581357b4386c5d760792)), closes[backlog#5255](https://github.com/backlog/issues/5255)
+
 ## [1.41.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.41.0...v1.41.1) (2026-12-01)
 
 
