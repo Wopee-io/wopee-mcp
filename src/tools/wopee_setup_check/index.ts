@@ -14,6 +14,7 @@ import {
   REMOTE_CONNECTION_REFUSED,
   SetupCheckData,
 } from "./format.js";
+import { LOCAL_DESCRIPTION, REMOTE_DESCRIPTION } from "./description.js";
 
 const textResult = (text: string) => ({
   content: [{ type: "text" as const, text }],
@@ -23,8 +24,8 @@ export const wopeeSetupCheck = {
   name: ToolName.WOPEE_SETUP_CHECK,
   config: {
     title: "Check the setup",
-    description:
-      "Verify that Wopee.io is connected: returns the project name and UUID, app URL, plan, steps left, reset time and the Commander link for the project of WOPEE_API_KEY, and names the problem when the key belongs to another project than WOPEE_PROJECT_UUID, the UUID is missing or the key is rejected. Read-only, takes no input. Call it as the last step of a setup and whenever a tool answers Not Authorised!.",
+    description: LOCAL_DESCRIPTION,
+    remoteDescription: REMOTE_DESCRIPTION,
     inputSchema: {},
   },
   handler: async () => {

@@ -11,6 +11,27 @@ export type SetupCheckData = {
   commanderUrl: string;
 };
 
+// The names Commander shows. The free plan never expires, so its id's "trial" never reaches the user.
+const PLAN_NAMES: Record<string, string> = {
+  FREE_TRIAL: "Free",
+  STARTER: "Starter",
+  BASIC: "Basic",
+  PREMIUM: "Premium",
+  ENTERPRISE: "Enterprise",
+  ADMIN: "Admin (no limits)",
+};
+
+/** The plan's display name; an id this list does not know yet reads "NEW_PLAN" → "New Plan". */
+export function planName(plan: string): string {
+  return (
+    PLAN_NAMES[plan] ??
+    plan
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" ")
+  );
+}
+
 const steps = (d: SetupCheckData): string => {
   if (d.stepsLeft == null) return "unlimited or not metered";
   const of = d.stepsLimit == null ? "" : ` of ${d.stepsLimit}`;
@@ -27,7 +48,7 @@ export function formatSetupCheck(
   const lines = [
     `Project: ${d.projectName} (${d.projectUuid})`,
     `App URL: ${d.appUrl || "not set"}`,
-    `Plan: ${d.plan}`,
+    `Plan: ${planName(d.plan)}`,
     `Steps: ${steps(d)}`,
     `Commander: ${d.commanderUrl}`,
   ];
