@@ -7,6 +7,7 @@ import {
   formatSetupCheck,
   isUnknownSetupCheck,
   MISMATCH_FROM_AUTH_ERROR,
+  planName,
 } from "./format.ts";
 
 const data = {
@@ -73,4 +74,19 @@ test("a remote connection is reported without API key advice", () => {
   const text = formatSetupCheck(data, data.projectUuid, { remote: true });
   assert.match(text, /^CONNECTED: this connection works\./);
   assert.doesNotMatch(text, /API key|WOPEE_/);
+});
+
+test("the free plan reads Free, never its trial id, on both servers", () => {
+  for (const remote of [false, true]) {
+    const text = formatSetupCheck({ ...data, plan: "FREE_TRIAL" }, data.projectUuid, { remote });
+    assert.ok(text.includes("Plan: Free\n"), text);
+    assert.doesNotMatch(text, /trial/i);
+  }
+});
+
+test("plan ids read as the names Commander shows", () => {
+  assert.equal(planName("PREMIUM"), "Premium");
+  assert.equal(planName("ENTERPRISE"), "Enterprise");
+  assert.equal(planName("ADMIN"), "Admin (no limits)");
+  assert.equal(planName("TEAM_PLUS"), "Team Plus");
 });

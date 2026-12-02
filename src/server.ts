@@ -5,6 +5,7 @@ import { PROMPTS } from "./prompts/index.js";
 import { packageVersion } from "./utils/packageVersion.js";
 import { TOOL_SAFETY } from "./tools/shared/toolSafety.js";
 import { offersTool } from "./tools/shared/toolAvailability.js";
+import { configFor } from "./tools/shared/toolDescription.js";
 import { PromptName } from "./prompts/shared/types.js";
 import { getConfig } from "./utils/getConfig.js";
 import { runWithRequestSignal } from "./utils/requestSignal.js";
@@ -36,7 +37,7 @@ export function createServer({
     const run = handler as (...args: unknown[]) => Promise<Parameters<typeof safeToolResult>[0]>;
     server.registerTool(
       name,
-      { ...config, annotations: safety.annotations } as Parameters<typeof server.registerTool>[1],
+      { ...configFor(config, { remote }), annotations: safety.annotations } as Parameters<typeof server.registerTool>[1],
       // The SDK's last argument is the request context, with or without an input before it.
       (async (...args: unknown[]) => {
         const { signal } = args.at(-1) as { signal: AbortSignal };
