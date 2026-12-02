@@ -86,6 +86,8 @@ type GenerationState = {
   uuid: string;
   isGenerated: boolean;
   status: GenerationStatus;
+  /** Why the section ended FAILED or SKIPPED without being generated, when the API says. */
+  reason?: string | null;
 };
 
 type GeneratedAnalysisDataState = {
