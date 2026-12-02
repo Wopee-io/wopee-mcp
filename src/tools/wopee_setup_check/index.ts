@@ -1,6 +1,7 @@
 import { getConfig } from "../../utils/getConfig.js";
 import { RequestError, requestClient } from "../../utils/requestClient.js";
 import { _parseError } from "../shared/helpers.js";
+import { requestWithGenerationReason } from "../shared/generationReasonFallback.js";
 import { AnalysisSuite, ToolName } from "../shared/types.js";
 import { FetchAnalysisSuites, SetupCheck } from "../shared/gql-queries.js";
 import {
@@ -70,7 +71,8 @@ export const wopeeSetupCheck = {
 async function basicCheck(projectUuid: string | null) {
   if (!projectUuid) return textResult(MISSING_UUID_NO_KEY_CHECK);
   try {
-    const result = await requestClient<{ fetchAnalysisSuites: AnalysisSuite[] }>(
+    const result = await requestWithGenerationReason<{ fetchAnalysisSuites: AnalysisSuite[] }>(
+      requestClient,
       FetchAnalysisSuites,
       { projectUuid },
     );
