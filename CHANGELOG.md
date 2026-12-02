@@ -1,3 +1,26 @@
+## [1.42.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.1...v1.42.2) (2026-12-02)
+
+
+### Bug Fixes
+
+keep analysis tools working on an API without the section reason([734ba4c](https://github.com/Wopee-io/wopee-mcp/commit/734ba4c6408a5f7a67971282883422923a6c627c))
+GraphQL rejects a whole query that names an unknown field, so selecting
+`reason` against an API that predates it broke wopee_fetch_analysis_suites,
+wopee_setup_check, and the dispatch and blank-suite mutations.
+
+- The mutations no longer select `reason`: a suite they just created or
+  dispatched has none yet.
+- The analysis-suites read retries once without `reason` when the API
+  answers "Cannot query field reason on type GenerationState".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+return why an analysis section was not generated([b492d6f](https://github.com/Wopee-io/wopee-mcp/commit/b492d6f3080b95fe77770f6c483e11528c6fa0e4))
+Select the new GenerationState.reason with every analysis data state, so
+wopee_fetch_analysis_suites says why a section ended FAILED or SKIPPED
+without being generated.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ## [1.42.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.0...v1.42.1) (2026-12-02)
 
 
