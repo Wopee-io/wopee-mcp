@@ -1,3 +1,16 @@
+## [1.42.3](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.2...v1.42.3) (2026-12-02)
+
+
+### Bug Fixes
+
+  **tools:**name the plan in the setup check, describe the hosted connection without an API key([fbe5815](https://github.com/Wopee-io/wopee-mcp/commit/fbe5815668514bbccdd8bee3fff9b5801225fa88))
+wopee_setup_check printed the plan id (FREE_TRIAL), which agents read as a
+trial; the free plan never expires. It now shows the name Commander shows
+(Free, Starter, Basic, Premium, Enterprise). The hosted server describes the
+tool by the project its connection works in, without WOPEE_API_KEY.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ## [1.42.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.1...v1.42.2) (2026-12-02)
 
 
