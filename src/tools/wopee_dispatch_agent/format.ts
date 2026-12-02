@@ -15,13 +15,16 @@ export function formatDispatchSuccess(
   input: WopeeDispatchAgentInput,
   { insideCommander }: DispatchFormatOptions,
 ): string {
+  // The input suite is the analysis suite being run. Each row's own suiteUuid is the run's agent
+  // suite, which wopee_fetch_executed_test_cases does not accept, so it is not offered here.
+  const analysisSuiteUuid = testCases[0]?.analysisSuiteUuid ?? input.suiteUuid;
+  const analysisIdentifier = testCases[0]?.analysisIdentifier ?? input.analysisIdentifier;
   const lines: string[] = [
     "DISPATCH SUCCESSFUL — tests are now RUNNING (not yet completed).",
     "",
     "Tracking:",
-    `- Suite UUID: ${testCases[0]?.suiteUuid ?? input.suiteUuid}`,
-    `- Analysis Suite UUID: ${testCases[0]?.analysisSuiteUuid ?? "N/A"}`,
-    `- Analysis Identifier: ${testCases[0]?.analysisIdentifier ?? input.analysisIdentifier}`,
+    `- Analysis Suite UUID: ${analysisSuiteUuid}`,
+    `- Analysis Identifier: ${analysisIdentifier}`,
     "",
     "Test cases dispatched:",
   ];
@@ -43,7 +46,7 @@ export function formatDispatchSuccess(
     "Tell the user their tests are running and results will be available shortly (typically 1-3 minutes).",
     insideCommander
       ? "You will receive a follow-up notification in chat when tests complete with full results."
-      : "Poll wopee_fetch_recent_executions (or wopee_fetch_executed_test_cases for this suite) every 30-60 s until executionStatus is FINISHED or FAILED, then read agentReportStatus for the verdict.",
+      : `Poll wopee_fetch_recent_executions (or wopee_fetch_executed_test_cases with suiteUuid ${analysisSuiteUuid}, analysisIdentifier ${analysisIdentifier} and the executedTestCaseUuid, which also returns the full agent report) every 30-60 s until executionStatus is FINISHED or FAILED, then read agentReportStatus for the verdict.`,
   );
 
   return lines.join("\n");

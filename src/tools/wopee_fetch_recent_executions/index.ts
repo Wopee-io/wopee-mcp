@@ -3,13 +3,14 @@ import { requestClient } from "../../utils/requestClient.js";
 import { _parseError } from "../shared/helpers.js";
 import { ExecutedTestCase, ToolName } from "../shared/types.js";
 import { FetchRecentExecutedTestCases } from "../shared/gql-queries.js";
+import { formatRecentExecutions } from "./format.js";
 
 export const wopeeFetchRecentExecutions = {
   name: ToolName.WOPEE_FETCH_RECENT_EXECUTIONS,
   config: {
     title: "Fetch recent test executions",
     description:
-      "Fetch the most recent test case executions for the current project (up to 20, newest first). Use this to check the status of recently dispatched tests without needing to remember specific suite UUIDs. Returns each run's verdict (PASSED, FAILED, or INCOMPLETE — the run never established a result, e.g. an infrastructure error, and says nothing about the application) or, for a run with no verdict yet, its execution status (IN_QUEUE, IN_PROGRESS, FINISHED, FAILED, STOPPED), plus agent reports. Takes no input; uses WOPEE_PROJECT_UUID from environment. Prefer this tool when the user asks 'what's the status?' or 'how did the tests go?' and you don't have the specific suite UUID handy.",
+      "Fetch the most recent test case executions for the current project (up to 20, newest first). Use this to check the status of recently dispatched tests without needing to remember specific suite UUIDs. Returns each run's verdict (PASSED, FAILED, or INCOMPLETE — the run never established a result, e.g. an infrastructure error, and says nothing about the application) or, for a run with no verdict yet, its execution status (IN_QUEUE, IN_PROGRESS, FINISHED, FAILED, STOPPED), plus the first 200 characters of each agent report and, when a verdict gate disagreed with the verdict, which gate and why. Each run carries its executedTestCaseUuid, analysisSuiteUuid and analysis identifier: for a run's full report, call wopee_fetch_executed_test_cases with suiteUuid = that analysisSuiteUuid, the analysisIdentifier and the executedTestCaseUuid. Takes no input; uses WOPEE_PROJECT_UUID from environment. Prefer this tool when the user asks 'what's the status?' or 'how did the tests go?' and you don't have the specific suite UUID handy.",
   },
   handler: async () => {
     try {
@@ -21,65 +22,16 @@ export const wopeeFetchRecentExecutions = {
         projectUuid: WOPEE_PROJECT_UUID,
       });
 
-      if (!result?.fetchRecentExecutedTestCases)
-        return {
-          content: [
-            {
-              type: "text" as const,
-              text: "No recent test executions found for this project.",
-            },
-          ],
-        };
-
-      const executions = result.fetchRecentExecutedTestCases;
-
-      if (executions.length === 0)
-        return {
-          content: [
-            {
-              type: "text" as const,
-              text: "No recent test executions found for this project.",
-            },
-          ],
-        };
-
-      const lines: string[] = [
-        `Recent test executions (${executions.length} most recent):`,
-        "",
-      ];
-
-      for (const tc of executions) {
-        // The verdict first (backlog#4453). A run whose agent threw is FAILED underneath but
-        // INCOMPLETE on top, and reporting it as FAILED tells the user their app is broken.
-        const status = tc.agentReportStatus ?? tc.executionStatus;
-
-        lines.push(
-          `- ${tc.userStoryId}:${tc.testCaseId} [${tc.analysisIdentifier}] → ${status} (${tc.updatedAt})`,
-        );
-        // The handle wopee_create_github_issue takes to attach this run's evidence.
-        lines.push(`  executedTestCaseUuid: ${tc.uuid}`);
-
-        // Any report, not only a FINISHED run's: an incomplete run's report is what names the
-        // infrastructure error behind it.
-        if (tc.agentReport) {
-          const shortReport = tc.agentReport.slice(0, 200);
-          lines.push(
-            `  Report: ${shortReport}${tc.agentReport.length > 200 ? "..." : ""}`,
-          );
-        }
-      }
-
-      lines.push(
-        "",
-        `Suite UUID of most recent: ${executions[0].suiteUuid}`,
-        `Analysis Identifier of most recent: ${executions[0].analysisIdentifier}`,
-      );
+      const executions = result?.fetchRecentExecutedTestCases ?? [];
 
       return {
         content: [
           {
             type: "text" as const,
-            text: lines.join("\n"),
+            text:
+              executions.length === 0
+                ? "No recent test executions found for this project."
+                : formatRecentExecutions(executions),
           },
         ],
       };

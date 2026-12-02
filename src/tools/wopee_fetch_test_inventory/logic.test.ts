@@ -1,17 +1,12 @@
-// Run with: node --test src/tools/wopee_fetch_test_inventory/logic.test.ts
-// (Node >= 22.6 strips TS types natively; no test framework dependency.)
+// Run with: npm test (it imports build/, which `pretest` builds): the logic imports the shared
+// verdict-gate parser at runtime, which `node --test` cannot resolve from the .ts sources.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  buildTestInventory,
-  resolveStatus,
-  parseUserStories,
-  indexExecutions,
-  NOT_RUN,
-  UNKNOWN,
-  type AnalysisInput,
-} from "./logic.ts";
+import type { AnalysisInput } from "./logic.ts";
+
+const { buildTestInventory, resolveStatus, parseUserStories, indexExecutions, NOT_RUN, UNKNOWN } =
+  (await import("../../../build/tools/wopee_fetch_test_inventory/logic.js")) as typeof import("./logic.ts");
 
 // --- fixtures --------------------------------------------------------------
 
@@ -57,6 +52,7 @@ function exec(over: Partial<any>): any {
     agentReportStatus: over.agentReportStatus ?? null,
     codeReportStatus: over.codeReportStatus ?? null,
     integrityFlagged: over.integrityFlagged ?? null,
+    verdictIntegrity: over.verdictIntegrity ?? null,
     createdAt: over.createdAt ?? "2026-01-01T00:00:00Z",
     updatedAt: over.updatedAt ?? "2026-01-01T00:00:00Z",
   };
@@ -267,6 +263,46 @@ test("crawl-run scenario: PASSED with the verdict-gate disagreement and run uuid
   assert.equal(tc.executedAt, "2026-09-22T18:39:00Z");
   assert.equal(tc.executedTestCaseUuid, "run-1");
   assert.equal(tc.verdictGateDisagreed, true);
+});
+
+test("a disagreeing gate says what it disagreed with", () => {
+  const inv = buildTestInventory([
+    {
+      suite: A001,
+      artifactContent: artifact({ reusable: 0, stories: [{ us: "US001", count: 2 }] }),
+      execGroups: [
+        {
+          userStoryId: "US001",
+          executedTestCases: [
+            exec({
+              userStoryId: "US001",
+              testCaseId: "TC001",
+              agentReportStatus: "PASSED",
+              integrityFlagged: true,
+              verdictIntegrity: JSON.stringify({
+                shadowVerdict: "FAILED",
+                gates: [{ gate: "fabrication", evidence: "step 4 claims a price the page never showed" }],
+              }),
+            }),
+            exec({
+              userStoryId: "US001",
+              testCaseId: "TC002",
+              agentReportStatus: "PASSED",
+              integrityFlagged: false,
+              verdictIntegrity: JSON.stringify({ shadowVerdict: "PASSED", gates: [] }),
+            }),
+          ],
+        },
+      ],
+    },
+  ]);
+  const byId = Object.fromEntries(inv.analyses[0].testCases.map((t) => [t.id, t]));
+
+  assert.deepEqual(byId["US001:TC001"].verdictGates, {
+    shadowVerdict: "FAILED",
+    gates: [{ gate: "fabrication", evidence: "step 4 claims a price the page never showed" }],
+  });
+  assert.equal(byId["US001:TC002"].verdictGates, null);
 });
 
 test("verdictGateDisagreed only splits a pass, like CMD rowVerdict", () => {
