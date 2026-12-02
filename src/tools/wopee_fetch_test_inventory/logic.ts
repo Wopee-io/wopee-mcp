@@ -1,4 +1,4 @@
-// Pure, dependency-free join logic for wopee_fetch_test_inventory.
+// Pure join logic for wopee_fetch_test_inventory.
 //
 // The source of truth for "what tests exist" is the USER_STORIES artifact
 // (tests.json), NOT the execution history. Execution queries only ever return
@@ -6,14 +6,12 @@
 // the authored list against executions. This mirrors the CMD client join in
 // cmd/composables/useAnalysisScenarios.ts + the verdict rule in
 // cmd/composables/useLibraryStatus.ts (rowVerdict).
-//
-// Imports are type-only so this module has no runtime dependencies (keeps it
-// trivially unit-testable via node:test without module resolution).
 import type {
   AnalysisSuite,
   ExecutedTestCase,
   FetchExecutedTestCasesResponse,
 } from "../shared/types.js";
+import { parseVerdictIntegrity, type VerdictIntegrity } from "../shared/verdictIntegrity.js";
 
 // The special user story that holds reusable blocks (building blocks referenced
 // by other test cases' steps, not independently runnable). Forced onto reusable
@@ -58,6 +56,8 @@ export type InventoryTestCase = {
    * gate disagreed"). The status stays PASSED; this is a mark, not a verdict.
    */
   verdictGateDisagreed: boolean;
+  /** When verdictGateDisagreed: the verdict the gates gave, and each gate with its evidence. */
+  verdictGates: VerdictIntegrity | null;
 };
 
 export type AnalysisInventory = {
@@ -146,6 +146,14 @@ export function verdictGateDisagreed(
   return !!exec?.integrityFlagged && status.toUpperCase() === "PASSED";
 }
 
+function verdictGateFields(exec: ExecutedTestCase | undefined, status: string) {
+  const disagreed = verdictGateDisagreed(exec, status);
+  return {
+    verdictGateDisagreed: disagreed,
+    verdictGates: disagreed ? parseVerdictIntegrity(exec?.verdictIntegrity) : null,
+  };
+}
+
 function buildAnalysisInventory({
   suite,
   artifactContent,
@@ -187,7 +195,7 @@ function buildAnalysisInventory({
         status,
         executedAt: exec?.updatedAt ?? exec?.createdAt ?? null,
         executedTestCaseUuid: exec?.uuid ?? null,
-        verdictGateDisagreed: verdictGateDisagreed(exec, status),
+        ...verdictGateFields(exec, status),
       });
     }
   }

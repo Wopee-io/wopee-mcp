@@ -80,6 +80,24 @@ test("outside Commander, tells the caller to poll instead of waiting for a chat 
   assert.match(out, /Poll wopee_fetch_recent_executions/);
 });
 
+test("tracks the run by the analysis suite, never by the run's own suite", () => {
+  const out = formatDispatchSuccess([row()], input, { insideCommander: false });
+
+  assert.match(out, /Analysis Suite UUID: analysis-1/);
+  // wopee_fetch_executed_test_cases filters by analysis suite: the run's own suite returns [].
+  assert.equal(out.includes("run-suite-1"), false);
+  assert.match(
+    out,
+    /wopee_fetch_executed_test_cases with suiteUuid analysis-1, analysisIdentifier A001 and the executedTestCaseUuid/,
+  );
+});
+
+test("falls back to the input suite, which is the analysis suite, when the api returns no row", () => {
+  const out = formatDispatchSuccess([], input, { insideCommander: false });
+
+  assert.match(out, /Analysis Suite UUID: analysis-1/);
+});
+
 test("inside Commander, promises the chat notification", () => {
   const out = formatDispatchSuccess([row()], input, { insideCommander: true });
 

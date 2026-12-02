@@ -38,12 +38,12 @@ The `run-test` prompt walks through the same steps.
 - Poll `wopee_fetch_recent_executions` (or `wopee_fetch_executed_test_cases` with the analysis suite UUID) every 30-60 seconds. A test run usually takes a few minutes.
 - The verdict is `PASSED`, `FAILED` or `INCOMPLETE`. `INCOMPLETE` means the run never established a result (for example an infrastructure error); it says nothing about the app.
 - While there is no verdict yet, the status is `IN_QUEUE` or `IN_PROGRESS`. Runs in a project queue one after another.
-- `wopee_dispatch_agent` prints two suite UUIDs: "Suite UUID" is the new agent run suite, "Analysis Suite UUID" is the analysis. Fetch results with the analysis suite UUID.
+- Fetch results with the analysis suite UUID that `wopee_dispatch_agent` and `wopee_fetch_recent_executions` print (`analysisSuiteUuid`), never a run's own suite UUID.
 - If you stop waiting, tell the user the run is still going and that you can check again.
 
 ## Read results
 
-Report the verdict per test case with the agent's report in one or two sentences: what it did, and for a failure the failing step and expected vs actual. Use the `fetch-test-results` prompt for a table of the latest results per analysis. Commander (https://cmd.wopee.io) shows each run with screenshots.
+Report the verdict per test case with the agent's report in one or two sentences: what it did, and for a failure the failing step and expected vs actual. `wopee_fetch_recent_executions` shows only the start of each report; for the full report call `wopee_fetch_executed_test_cases` with the run's `analysisSuiteUuid`, analysis identifier and `executedTestCaseUuid`. When a verdict gate disagreed with a pass, say so next to the pass and name the gate and its evidence. Use the `fetch-test-results` prompt for a table of the latest results per analysis. Commander (https://cmd.wopee.io) shows each run with screenshots.
 
 ## File failures
 
