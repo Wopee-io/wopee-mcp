@@ -1,6 +1,7 @@
 import { requireProjectUuid } from "../../utils/getConfig.js";
 import { requestClient } from "../../utils/requestClient.js";
 import { _parseError } from "../shared/helpers.js";
+import { requestWithGenerationReason } from "../shared/generationReasonFallback.js";
 import { AnalysisSuite, ToolName } from "../shared/types.js";
 import { FetchAnalysisSuites } from "../shared/gql-queries.js";
 
@@ -15,9 +16,9 @@ export const wopeeFetchAnalysisSuites = {
     try {
       const WOPEE_PROJECT_UUID = requireProjectUuid();
 
-      const result = await requestClient<{
+      const result = await requestWithGenerationReason<{
         fetchAnalysisSuites: AnalysisSuite[];
-      }>(FetchAnalysisSuites, {
+      }>(requestClient, FetchAnalysisSuites, {
         projectUuid: WOPEE_PROJECT_UUID,
       });
 

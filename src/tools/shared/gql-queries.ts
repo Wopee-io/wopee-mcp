@@ -78,27 +78,22 @@ export const DispatchAnalysis = `
         appContext {
           status
           isGenerated
-          reason
         }
         generalUserStories {
           status
           isGenerated
-          reason
         }
         userStories {
           status
           isGenerated
-          reason
         }
         testCases {
           status
           isGenerated
-          reason
         }
         reusableTestCases {
           status
           isGenerated
-          reason
         }
         testCaseSteps
       }
@@ -243,27 +238,22 @@ export const CreateBlankAnalysisSuite = `
         suiteUuid
         appContext {
           isGenerated
-          reason
           status
         }
         generalUserStories {
           isGenerated
-          reason
           status
         }
         userStories {
           isGenerated
-          reason
           status
         }
         testCases {
           isGenerated
-          reason
           status
         }
         reusableTestCases {
           isGenerated
-          reason
           status
         }
         testCaseSteps
