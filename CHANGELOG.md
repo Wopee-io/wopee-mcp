@@ -1,3 +1,22 @@
+## [1.42.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.0...v1.42.1) (2026-12-02)
+
+
+### Bug Fixes
+
+  **tools:**let an agent read the full report of a dispatched run([e77fee5](https://github.com/Wopee-io/wopee-mcp/commit/e77fee5fad5fbf1a559c1fbe4bd64f5cc8263ff4))
+wopee_fetch_recent_executions and wopee_dispatch_agent offered the run's
+own suite UUID, which wopee_fetch_executed_test_cases does not accept (it
+filters by analysis suite), so following them always returned [].
+
+- recent executions and dispatch name each run's analysis suite
+- wopee_fetch_executed_test_cases takes an optional executedTestCaseUuid
+  that returns just that run with its full report, and explains an empty
+  result instead of returning []
+- a run a verdict gate disagreed with names the gate, its evidence and the
+  verdict the gates gave, in all three read tools (inventory: verdictGates)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.42.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.41.1...v1.42.0) (2026-12-01)
 
 
