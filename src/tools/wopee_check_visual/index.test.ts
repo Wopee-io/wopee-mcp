@@ -86,6 +86,21 @@ test("checks a workspace PNG in the run's scenario and answers with the verdict 
   assert.match(answer.meaning, /not a pass and not a fail/);
 });
 
+// The api makes a new screenshot the baseline only when a person approves it.
+test("a new screenshot is reported as waiting for approval, not as the baseline", async () => {
+  fakeApi(
+    { createIntegrationScenario: { uuid: "scenario-1" } },
+    { createIntegrationStep: { ...CHECKPOINT, status: "new", diffPercent: null } },
+  );
+
+  const answer = JSON.parse(text(await check({})));
+
+  assert.equal(answer.status, "new");
+  assert.match(answer.meaning, /not a pass and not a fail/);
+  assert.match(answer.meaning, /becomes the baseline only when a person approves it/);
+  assert.doesNotMatch(answer.meaning, /became the baseline/);
+});
+
 test("refuses a file outside the workspace or not a PNG, before calling the api", async () => {
   fakeApi();
 

@@ -40,7 +40,7 @@ export const wopeeFinishVisualRun = {
   config: {
     title: "Finish a visual run",
     description:
-      "Close a visual run opened by wopee_start_visual_run, once every screenshot is checked. Its open scenarios close and the run shows as finished in Wopee.io Commander. Returns the Commander link to the run (url), its steps counted by status (stepCounts: ok, new, failed, approved, unresolved, pending) and its scenarios by status (scenarioCounts: passed, failed, unresolved, new). new and unresolved are neither passes nor fails: new screenshots became baselines, and unresolved ones wait for a person in Commander. Idempotent: finishing a finished run changes nothing.",
+      "Close a visual run opened by wopee_start_visual_run, once every screenshot is checked. Its open scenarios close and the run shows as finished in Wopee.io Commander. Returns the Commander link to the run (url), its steps counted by status (stepCounts: ok, new, failed, approved, unresolved, pending) and its scenarios by status (scenarioCounts: passed, failed, unresolved, new). new and unresolved are neither passes nor fails: new screenshots have no baseline yet and unresolved ones differ from it, and both wait for a person to approve or reject them in Commander. Idempotent: finishing a finished run changes nothing, so call it again later to count approvals made in Commander since.",
     inputSchema: WopeeFinishVisualRunInputSchema.shape,
   },
   handler: async ({ runId }: WopeeFinishVisualRunInput) => {

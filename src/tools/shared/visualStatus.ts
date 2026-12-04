@@ -3,7 +3,7 @@
 
 export const VISUAL_STATUS_MEANING: Record<string, string> = {
   ok: "Matches the baseline: a pass.",
-  new: "No baseline existed for this trackName and environment, so this screenshot became the baseline. Nothing was compared: not a pass and not a fail.",
+  new: "No baseline exists for this trackName and environment yet, so nothing was compared: not a pass and not a fail. It becomes the baseline only when a person approves it in Commander (url); until then, every check of this step stays new.",
   unresolved:
     "Differs from the baseline. It waits for a person to approve or reject it in Commander (url): not a pass and not a fail yet. Report the difference with the link.",
   approved: "A person approved this screenshot in Commander: a pass.",

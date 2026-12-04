@@ -134,7 +134,7 @@ The visual tools compare screenshots your agent already has, for example from Pl
 
 > Take screenshots of the checkout pages with Playwright and check them visually with Wopee.io.
 
-The agent calls `wopee_start_visual_run`, then `wopee_check_visual` for each screenshot, then `wopee_finish_visual_run`. `new` means the screenshot became the baseline, and `unresolved` means it differs and waits for someone to approve or reject it in Commander; neither is a pass or a fail. Screenshots taken on your machine rarely match baselines taken in CI, so keep local and CI baselines apart (for example on their own branch).
+The agent calls `wopee_start_visual_run`, then `wopee_check_visual` for each screenshot, then `wopee_finish_visual_run`. `new` means there is no baseline yet, and `unresolved` means the screenshot differs from it; neither is a pass or a fail. Both wait for someone to approve or reject them in Commander: an approved `new` screenshot becomes the baseline, and the next check compares with it. Calling `wopee_finish_visual_run` again later counts those decisions. Screenshots taken on your machine rarely match baselines taken in CI, so keep local and CI baselines apart (for example on their own branch).
 
 Good to know:
 
