@@ -65,7 +65,7 @@ When the user wants a screenshot compared with its baseline (for example one you
 2. `wopee_check_visual` for each PNG: `runId`, `scenario`, `step` and `imagePath`, a file inside the workspace. The image is uploaded to Wopee.io.
 3. `wopee_finish_visual_run` with the `runId` when every screenshot is checked. It returns counts by status and the run's Commander link.
 
-Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` made the screenshot the baseline and `unresolved` waits for a person to approve or reject it in Commander: neither is a pass or a fail, so give the `url`. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.
+Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` (no baseline yet) and `unresolved` (differs from the baseline) are neither a pass nor a fail: both wait for a person to approve or reject them in Commander, so give the `url`. A `new` screenshot becomes the baseline only once approved; until then every check of that step stays `new`. After the user reviews in Commander, call `wopee_finish_visual_run` again to count the decisions. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.
 
 ## Change tests and settings
 

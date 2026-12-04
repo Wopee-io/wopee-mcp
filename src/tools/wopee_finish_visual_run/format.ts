@@ -33,6 +33,6 @@ export const formatFinishResult = (
           note: "The run is finished. It is not a visual run, so it has no visual counts.",
         }
       : {
-          note: "Counts are as of now. new and unresolved steps are neither passes nor fails: unresolved ones wait for a person to approve or reject them in Commander (url). Approvals made there later do not show here.",
+          note: "Counts are as of now. new and unresolved steps are neither passes nor fails: both wait for a person to approve or reject them in Commander (url). Call wopee_finish_visual_run again later to count the decisions made there.",
         }),
 });

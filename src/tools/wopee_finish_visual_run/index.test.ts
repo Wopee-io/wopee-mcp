@@ -56,6 +56,8 @@ test("finishes the run and answers with its link and counts", async () => {
   assert.deepEqual(answer.stepCounts, COUNTS.stepCounts);
   assert.deepEqual(answer.scenarioCounts, COUNTS.scenarioCounts);
   assert.match(answer.note, /neither passes nor fails/);
+  // A later call counts what was approved in Commander meanwhile.
+  assert.match(answer.note, /Call wopee_finish_visual_run again later/);
 });
 
 test("on an api without the counts, finishes the run anyway and says why there are none", async () => {
