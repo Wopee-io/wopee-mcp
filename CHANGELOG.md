@@ -1,3 +1,25 @@
+# [1.43.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.3...v1.43.0) (2026-12-04)
+
+
+### Features
+
+  **tools:**check screenshots visually from a coding agent([3a38b15](https://github.com/Wopee-io/wopee-mcp/commit/3a38b1566805b32b5a1ca7cac28e9a03f84f1866))
+Three tools run a visual check with the integration API the Wopee.io
+SDKs use:
+
+- wopee_start_visual_run opens a new run (a unique name per start) or
+  joins one by runId;
+- wopee_check_visual uploads a PNG from the workspace and returns the
+  status, its meaning, the diff, the checkpoint and the Commander link;
+- wopee_finish_visual_run closes the run and returns counts by status
+  and the run link, and still closes it on an api without the counts.
+
+The PNG is read only inside the client's workspace folders, links
+followed, with a signature check and a size cap. The tools read local
+files, so the remote server and Commander's Assistant do not offer them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ## [1.42.3](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.2...v1.42.3) (2026-12-02)
 
 
