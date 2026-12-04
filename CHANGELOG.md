@@ -1,3 +1,19 @@
+## [1.43.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.0...v1.43.1) (2026-12-04)
+
+
+### Bug Fixes
+
+  **tools:**a new visual check waits for approval, and finish counts it later([391989b](https://github.com/Wopee-io/wopee-mcp/commit/391989b8cde610cf7f8d6b727ff7951185598de1))
+A new screenshot is not the baseline: it becomes one only when a person
+approves it in Commander, and until then every check of the step stays
+new. The check status meaning, the finish description, the README and
+the skill said it became the baseline.
+
+Calling wopee_finish_visual_run again does count approvals made in
+Commander since; its note said they would not show.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 # [1.43.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.42.3...v1.43.0) (2026-12-04)
 
 
