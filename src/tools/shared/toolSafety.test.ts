@@ -34,6 +34,24 @@ test("tools that return stored content are marked", () => {
   }
 });
 
+// Each start opens a run; a repeated check replays, and finishing twice changes nothing.
+test("the visual tools write inside Wopee.io, and only start is not idempotent", () => {
+  assert.deepEqual(
+    (["wopee_start_visual_run", "wopee_check_visual", "wopee_finish_visual_run"] as const).map((name) => [
+      name,
+      TOOL_SAFETY[name].writes,
+      TOOL_SAFETY[name].annotations.idempotentHint,
+      TOOL_SAFETY[name].annotations.openWorldHint,
+      TOOL_SAFETY[name].annotations.destructiveHint,
+    ]),
+    [
+      ["wopee_start_visual_run", true, false, false, false],
+      ["wopee_check_visual", true, true, false, false],
+      ["wopee_finish_visual_run", true, true, false, false],
+    ],
+  );
+});
+
 test("only a call of a writing tool counts as one", () => {
   const call = (name: unknown) => ({ method: "tools/call", params: { name } });
   assert.equal(callsWriteTool(call("wopee_dispatch_agent")), true);

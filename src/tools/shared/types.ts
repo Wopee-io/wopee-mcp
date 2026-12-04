@@ -22,6 +22,10 @@ export enum ToolName {
   WOPEE_SEARCH_DOCS = "wopee_search_docs",
 
   WOPEE_SETUP_CHECK = "wopee_setup_check",
+
+  WOPEE_START_VISUAL_RUN = "wopee_start_visual_run",
+  WOPEE_CHECK_VISUAL = "wopee_check_visual",
+  WOPEE_FINISH_VISUAL_RUN = "wopee_finish_visual_run",
 }
 
 export enum VariableLevel {

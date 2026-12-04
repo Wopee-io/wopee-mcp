@@ -33,7 +33,7 @@ export function createServer({
 
   for (const { name, config, handler } of TOOLS) {
     const safety = TOOL_SAFETY[name];
-    if (!offersTool(name, safety, { insideCommander, readOnly })) continue;
+    if (!offersTool(name, safety, { insideCommander, readOnly, remote })) continue;
     const run = handler as (...args: unknown[]) => Promise<Parameters<typeof safeToolResult>[0]>;
     server.registerTool(
       name,

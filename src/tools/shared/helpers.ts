@@ -13,6 +13,7 @@ import { RequestError } from "../../utils/requestClient.js";
 import { describeRequestError } from "../../utils/requestErrors.js";
 import { getConfig, NotConnectedError } from "../../utils/getConfig.js";
 import { compactUserStoriesContent } from "./artifactContent.js";
+import { WorkspaceFileError } from "../../utils/workspaceFile.js";
 
 export function _convertToArtifactType(
   type: GenerateArtifactType,
@@ -99,8 +100,8 @@ export function _describeError(error: unknown): string {
 }
 
 export function _parseError(error: unknown) {
-  // No credentials: an isError result that tells the agent how to connect.
-  if (error instanceof NotConnectedError) {
+  // No credentials: an isError result that tells the agent how to connect. A refused file says why.
+  if (error instanceof NotConnectedError || error instanceof WorkspaceFileError) {
     return {
       content: [{ type: "text" as const, text: error.message }],
       isError: true,
