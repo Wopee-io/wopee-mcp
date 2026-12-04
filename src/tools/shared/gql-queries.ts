@@ -360,3 +360,82 @@ export const SetupCheck = `
     }
   }
 `;
+
+// Visual runs: the integration operations the SDKs use (docs.wopee.io/graphql-api).
+export const CreateIntegrationSuite = `
+  mutation CreateIntegrationSuite(
+    $projectUuid: ID!
+    $name: String!
+    $suiteIntegrationConfig: SuiteConfigInput
+    $suiteUuid: ID
+  ) {
+    createIntegrationSuite(
+      projectUuid: $projectUuid
+      name: $name
+      suiteIntegrationConfig: $suiteIntegrationConfig
+      suiteUuid: $suiteUuid
+    ) {
+      uuid
+      name
+      suiteRunningStatus
+      suiteIntegrationConfig {
+        branchName
+      }
+    }
+  }
+`;
+
+export const CreateIntegrationScenario = `
+  mutation CreateIntegrationScenario($projectUuid: ID!, $suiteUuid: ID!, $name: String) {
+    createIntegrationScenario(projectUuid: $projectUuid, suiteUuid: $suiteUuid, name: $name) {
+      uuid
+      name
+    }
+  }
+`;
+
+export const CreateIntegrationStep = `
+  mutation CreateIntegrationStep($input: CreateIntegrationStepInput!) {
+    createIntegrationStep(input: $input) {
+      id
+      trackName
+      stepName
+      status
+      diffPercent
+      pixelToPixelDiffTolerance
+      branchName
+      baselineBranchName
+      url
+    }
+  }
+`;
+
+const stopIntegrationSuite = (fields: string) => `
+  mutation StopIntegrationSuite($suiteUuid: ID!) {
+    stopIntegrationSuite(suiteUuid: $suiteUuid) {
+      uuid
+      name
+      suiteRunningStatus${fields}
+    }
+  }
+`;
+
+export const StopIntegrationSuite = stopIntegrationSuite(`
+      url
+      stepCounts {
+        ok
+        new
+        failed
+        approved
+        unresolved
+        pending
+      }
+      scenarioCounts {
+        passed
+        failed
+        unresolved
+        new
+      }`);
+
+/** For an api released before the stop answered with the run's link and counts. */
+export const StopIntegrationSuiteWithoutCounts = stopIntegrationSuite("");

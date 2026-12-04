@@ -56,6 +56,12 @@ export function setWorkspaceRoots(paths: string[]): void {
   workspaceRoots = [...paths];
 }
 
+/** The folders a tool may read files from: the client's workspace roots, else the working directory. */
+export function workspaceFolders(): string[] {
+  const folders = workspaceRoots.length > 0 ? workspaceRoots : [process.cwd()];
+  return [...new Set(folders.map((d) => resolve(d)))];
+}
+
 const LINE_RE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/;
 
 function unquote(raw: string): string {

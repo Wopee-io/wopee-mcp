@@ -11,6 +11,7 @@ import { SERVER_ICONS } from "./brand.ts";
 
 const SERVER = fileURLToPath(new URL("../build/index.js", import.meta.url));
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
+const VISUAL = ["wopee_start_visual_run", "wopee_check_visual", "wopee_finish_visual_run"];
 
 type Started = { serverInfo: Record<string, unknown>; tools: string[] };
 
@@ -79,8 +80,15 @@ test("over stdio with a project API key, tools/list has no chat tools", async ()
   for (const name of CHAT) assert.equal(tools.includes(name), false, name);
 });
 
-test("over stdio inside the Commander Assistant, tools/list has both chat tools", async () => {
+test("over stdio inside the Commander Assistant, tools/list has both chat tools and no visual tools", async () => {
   const tools = await listTools({ WOPEE_AUTH_TOKEN: "session", WOPEE_PROJECT_UUID: "project" });
 
   for (const name of CHAT) assert.ok(tools.includes(name), name);
+  for (const name of VISUAL) assert.equal(tools.includes(name), false, name);
+});
+
+test("over stdio with a project API key, tools/list has the visual tools", async () => {
+  const tools = await listTools({ WOPEE_API_KEY: "key", WOPEE_PROJECT_UUID: "project" });
+
+  for (const name of VISUAL) assert.ok(tools.includes(name), name);
 });

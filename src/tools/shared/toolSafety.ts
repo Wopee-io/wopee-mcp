@@ -71,6 +71,11 @@ export const TOOL_SAFETY: Record<`${ToolName}`, ToolSafety> = {
   wopee_dispatch_agent: writes({ openWorld: true }),
   wopee_send_chat_message: writes(),
   wopee_create_github_issue: writes({ openWorld: true }),
+  // Each start opens a new run. A repeated check replays through its idempotency key, and a
+  // finished run stays finished. The screenshot goes to Wopee.io like every other write.
+  wopee_start_visual_run: writes(),
+  wopee_check_visual: writes({ idempotent: true }),
+  wopee_finish_visual_run: writes({ idempotent: true }),
 };
 
 /** Whether a JSON-RPC message calls a tool that changes something. */

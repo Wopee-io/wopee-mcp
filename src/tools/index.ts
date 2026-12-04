@@ -15,6 +15,9 @@ import { wopeeFetchVariables } from "./wopee_fetch_variables/index.js";
 import { wopeeUpdateVariables } from "./wopee_update_variables/index.js";
 import { wopeeSearchDocs } from "./wopee_search_docs/index.js";
 import { wopeeSetupCheck } from "./wopee_setup_check/index.js";
+import { wopeeStartVisualRun } from "./wopee_start_visual_run/index.js";
+import { wopeeCheckVisual } from "./wopee_check_visual/index.js";
+import { wopeeFinishVisualRun } from "./wopee_finish_visual_run/index.js";
 
 export const TOOLS = [
   wopeeCreateBlankSuite,
@@ -38,4 +41,8 @@ export const TOOLS = [
   wopeeCreateGithubIssue,
 
   wopeeSearchDocs,
+
+  wopeeStartVisualRun,
+  wopeeCheckVisual,
+  wopeeFinishVisualRun,
 ];

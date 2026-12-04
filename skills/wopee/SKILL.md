@@ -1,11 +1,11 @@
 ---
 name: wopee
-description: Test web apps with Wopee.io's AI testing agent through the `wopee` MCP server. Use when the user asks to "test my app", "run the Wopee tests", "run the login test", "did the tests pass?", "how many tests do I have?", "which tests never ran?", "generate tests for my app", "file the failed test as an issue" or "set up Wopee.io", or names Wopee.io, Wopee or Commander in a testing request.
+description: Test web apps with Wopee.io's AI testing agent through the `wopee` MCP server. Use when the user asks to "test my app", "run the Wopee tests", "run the login test", "did the tests pass?", "how many tests do I have?", "which tests never ran?", "generate tests for my app", "file the failed test as an issue", "check this screenshot against the baseline" or "set up Wopee.io", or names Wopee.io, Wopee or Commander in a testing request.
 ---
 
 # Wopee.io
 
-Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 17 tools named `wopee_*` and 3 prompts. Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
+Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 20 tools named `wopee_*` and 3 prompts. It can also compare screenshots you already have with their baselines (visual testing). Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
 
 ## Setup
 
@@ -57,6 +57,16 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 - It returns at once. Poll `wopee_fetch_analysis_suites` every 30-60 seconds; an analysis takes 5-10 minutes or more. Do not dispatch it again while it runs.
 - To build tests from the user's own spec instead, create a suite with `wopee_create_blank_suite`, then `wopee_generate_artifact` (`APP_CONTEXT` first, then `USER_STORIES_WITH_TEST_CASES`) or `wopee_update_artifact` with your own content.
 
+## Check screenshots visually
+
+When the user wants a screenshot compared with its baseline (for example one you took with Playwright), use the three visual tools. They need the local server: a remote connection does not offer them.
+
+1. `wopee_start_visual_run` with a `name` (and `branch`, default `master`). Each call opens a new run; keep its `runId`.
+2. `wopee_check_visual` for each PNG: `runId`, `scenario`, `step` and `imagePath`, a file inside the workspace. The image is uploaded to Wopee.io.
+3. `wopee_finish_visual_run` with the `runId` when every screenshot is checked. It returns counts by status and the run's Commander link.
+
+Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` made the screenshot the baseline and `unresolved` waits for a person to approve or reject it in Commander: neither is a pass or a fail, so give the `url`. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.
+
 ## Change tests and settings
 
 - Ask before every write tool (the `write` rows in the table below).
@@ -82,7 +92,7 @@ The table is generated from the server's tool and prompt definitions.
 
 <!-- generated:tools start (npm run skill) -->
 
-### Tools (15)
+### Tools (18)
 
 | Tool | Access | What it does |
 | --- | --- | --- |
@@ -101,6 +111,9 @@ The table is generated from the server's tool and prompt definitions.
 | `wopee_generate_artifact` | write | Generate AI-powered test artifacts for a suite using the Wopee.io AI engine. |
 | `wopee_create_github_issue` | write | Create a new GitHub issue in the project's connected repository. |
 | `wopee_search_docs` | read | Search the Wopee.io documentation (docs.wopee.io, from its llms-full.txt) and return the best matching sections with their page URL. |
+| `wopee_start_visual_run` | write | Open a visual testing run in Wopee.io Commander, the first of three steps: wopee_start_visual_run, then wopee_check_visual for each screenshot, then wopee_finish_visual_run. |
+| `wopee_check_visual` | write | Compare a PNG screenshot from the workspace with its baseline in Wopee.io Commander, in a run opened by wopee_start_visual_run. |
+| `wopee_finish_visual_run` | write | Close a visual run opened by wopee_start_visual_run, once every screenshot is checked. |
 
 ### Prompts (3)
 
