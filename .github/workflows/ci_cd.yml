@@ -82,8 +82,8 @@ jobs:
       - name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
         run: npx --yes npm@11.19.1 audit signatures
 
+      # semantic-release only versions and tags (npmPublish: false); publish.yml publishes to npm.
       - name: Release
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: npx semantic-release
