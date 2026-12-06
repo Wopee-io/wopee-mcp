@@ -20,6 +20,10 @@ jobs:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
 
+      # Trusted publishing (OIDC) needs npm 11.5.1 or newer; Node 22 bundles npm 10.
+      - name: Update npm
+        run: npm install -g npm@11.19.1
+
       - name: Install dependencies
         run: npm clean-install
 
@@ -29,7 +33,8 @@ jobs:
       - name: Pack package
         run: npm pack
 
+      # npm trusted publishing: npm exchanges the job's OIDC token (id-token: write) for a
+      # short-lived publish credential and attaches provenance. No NPM_TOKEN secret, nothing to expire.
+      # npmjs.com > wopee-mcp > Settings > Trusted publisher must name Wopee-io/wopee-mcp and publish.yml.
       - name: Publish to NPM
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish
