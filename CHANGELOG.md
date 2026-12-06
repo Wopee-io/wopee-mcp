@@ -1,3 +1,10 @@
+## [1.43.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.1...v1.43.2) (2026-12-06)
+
+
+### Bug Fixes
+
+  **readme:**replace the double hyphen in the intro with a colon ([#110](https://github.com/Wopee-io/wopee-mcp/issues/110))([df10564](https://github.com/Wopee-io/wopee-mcp/commit/df105645ffeba0a7976f70fbc010bf657fa7ffdd))
+
 ## [1.43.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.0...v1.43.1) (2026-12-04)
 
 
