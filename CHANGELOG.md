@@ -1,3 +1,10 @@
+# [1.44.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.2...v1.44.0) (2026-12-07)
+
+
+### Features
+
+  **server:**instructions for chat clients and plain-language tool titles (backlog[#5196](https://github.com/Wopee-io/wopee-mcp/issues/5196)) ([#111](https://github.com/Wopee-io/wopee-mcp/issues/111))([d3598ee](https://github.com/Wopee-io/wopee-mcp/commit/d3598ee9a15c15831d5bd5b3ba6e4fc9beaab9fa))
+
 ## [1.43.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.1...v1.43.2) (2026-12-06)
 
 
