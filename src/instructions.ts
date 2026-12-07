@@ -15,11 +15,11 @@ export function serverInstructions({
   if (readOnly) {
     lines.push(
       "- This connection is read-only. It reads projects, tests and results, but cannot start runs or analyses or change tests. Starting runs needs a connection with read and write access.",
-      "- To report on runs, use wopee_fetch_recent_executions and wopee_fetch_executed_test_cases.",
+      "- To report on runs, use wopee_fetch_recent_executions and wopee_fetch_executed_test_cases. To wait for runs someone else started, use wopee_wait_for_execution.",
     );
   } else {
     lines.push(
-      "- Runs take a few minutes. wopee_dispatch_agent only starts them and returns tracking info, not a result. Then check wopee_fetch_executed_test_cases (or wopee_fetch_recent_executions) until every run has finished, and report each verdict with its evidence in the same conversation. If a run is still going, say so and check again; never report a result before the run has one.",
+      '- Runs take a few minutes. wopee_dispatch_agent only starts them and returns tracking info, not a result. Then call wopee_wait_for_execution with the analysisSuiteUuid and executedTestCaseUuids it printed. It returns the verdicts, or "still running" before your tool-call limit: call it again with the same input until every run has finished, and report each verdict with its evidence in the same conversation, without waiting for the user to ask. Never report a result before the run has one.',
       "- An analysis (wopee_dispatch_analysis) takes longer than a run. Check on it with wopee_fetch_analysis_suites.",
       "- Start runs and analyses only when the user asks for them.",
     );

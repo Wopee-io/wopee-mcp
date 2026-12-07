@@ -56,6 +56,7 @@ export const TOOL_SAFETY: Record<`${ToolName}`, ToolSafety> = {
   wopee_fetch_executed_test_cases: reads(),
   wopee_fetch_recent_executions: reads(),
   wopee_fetch_test_inventory: reads(),
+  wopee_wait_for_execution: reads(),
   wopee_fetch_variables: reads(),
   wopee_fetch_artifact: reads(),
   wopee_read_chat_history: reads(),
