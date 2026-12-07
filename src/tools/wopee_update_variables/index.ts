@@ -22,7 +22,7 @@ const textResult = (text: string) => ({
 export const wopeeUpdateVariables = {
   name: ToolName.WOPEE_UPDATE_VARIABLES,
   config: {
-    title: "Update run-time variables",
+    title: "Update run variables",
     description:
       "Upsert the run-time variables (additionalVariables) that drive analysis/agent runs, at either level. level: PROJECT writes the project-level variables (the connected project); level: ANALYSIS writes a specific analysis suite's variables and requires suiteUuid. Merge semantics: keys in variables[] are added or overwritten, existing keys not listed are preserved. Keys must be uppercase (e.g. BASE_URL); the server re-sanitizes and drops invalid keys. Returns a confirmation on success.",
     inputSchema: WopeeUpdateVariablesInputSchema.shape,

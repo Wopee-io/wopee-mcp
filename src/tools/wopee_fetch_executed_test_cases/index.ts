@@ -13,7 +13,7 @@ import { formatExecutedTestCases } from "./format.js";
 export const wopeeFetchExecutedTestCases = {
   name: ToolName.WOPEE_FETCH_EXECUTED_TEST_CASES,
   config: {
-    title: "Fetch test execution results",
+    title: "Get run results",
     description:
       "Retrieve results of test cases executed by the autonomous agent. Returns each test case with its execution status (IN_PROGRESS, FINISHED, FAILED), verdict (agentReportStatus), full agent report (natural language findings), code report (technical details), and verdictIntegrity: when integrityFlagged is true, a verdict gate disagreed with the verdict, and verdictIntegrity names each gate with its evidence and the verdict the gates would have given — use it to explain the disagreement. Read-only: does not trigger any execution. Use this after wopee_dispatch_agent to check results — if status is IN_PROGRESS, wait and call again. Requires the analysis suite UUID (a run's analysisSuiteUuid, not its own suiteUuid). Optionally accepts an analysis identifier (e.g. A068, found in suite data) to filter to a specific analysis run, and an executedTestCaseUuid to return only that run. Do NOT use this to fetch test artifacts like user stories or code — use wopee_fetch_artifact for that.",
     inputSchema: WopeeFetchExecutedTestCasesInputSchema.shape,

@@ -9,7 +9,7 @@ import { GENERATE_ARTIFACT_DESCRIPTION } from "./description.js";
 export const wopeeGenerateArtifact = {
   name: ToolName.WOPEE_GENERATE_ARTIFACT,
   config: {
-    title: "Generate test artifacts",
+    title: "Generate analysis content",
     description: GENERATE_ARTIFACT_DESCRIPTION,
     inputSchema: GenerateAIDataHandlerInputSchema.shape,
   },
