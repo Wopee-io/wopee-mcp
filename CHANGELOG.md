@@ -1,3 +1,17 @@
+# [1.45.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.2...v1.45.0) (2026-12-07)
+
+
+### Features
+
+  **tools:**name a new analysis with wopee_create_blank_suite (backlog[#5124](https://github.com/Wopee-io/wopee-mcp/issues/5124)) ([#113](https://github.com/Wopee-io/wopee-mcp/issues/113))([66c2e9f](https://github.com/Wopee-io/wopee-mcp/commit/66c2e9f518dbcff928e4c4e9ab9f836b3ad885a8))
+wopee_create_blank_suite took no input, so every analysis it created was
+"Analysis - A0xx", and a project API key cannot rename one.
+
+It now takes an optional name (up to 100 characters) and sends it to
+createBlankAnalysisSuite. An API that does not know the argument yet gets
+nothing created and a message that says so; without a name the tool sends
+the same mutation as before.
+
 ## [1.44.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.1...v1.44.2) (2026-12-07)
 
 
