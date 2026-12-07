@@ -110,6 +110,7 @@ export const FetchAnalysisSuites = `
       executionStatus
       analysisIdentifier
       suiteRunningStatus
+      agentReportStatus
       createdAt
       updatedAt
       generatedAnalysisDataState {

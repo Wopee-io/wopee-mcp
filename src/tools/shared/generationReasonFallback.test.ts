@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {
   isUnknownGenerationReason,
   requestWithGenerationReason,
+  withoutFields,
   withoutGenerationReason,
 } from "./generationReasonFallback.ts";
 import { FetchAnalysisSuites } from "./gql-queries.ts";
@@ -72,6 +73,47 @@ test("retries without reason against an API that predates it", async () => {
   assert.equal(calls.length, 2);
   assert.equal(calls[1].query, withoutGenerationReason(FetchAnalysisSuites));
   assert.deepEqual(calls[1].variables, { projectUuid: "p-1" });
+});
+
+test("the suites query asks for the crawl verdict", () => {
+  assert.match(FetchAnalysisSuites, /^\s*agentReportStatus\s*$/m);
+});
+
+test("retries without both newer fields against an API that has neither", async () => {
+  const calls: string[] = [];
+  await requestWithGenerationReason(
+    async (query) => {
+      calls.push(query);
+      if (calls.length === 1)
+        throw new Error(
+          'HTTP 400: Cannot query field "agentReportStatus" on type "FetchAnalysisSuiteResponse".; Cannot query field "reason" on type "GenerationState".',
+        );
+      return { fetchAnalysisSuites: [] };
+    },
+    FetchAnalysisSuites,
+    { projectUuid: "p-1" },
+  );
+
+  assert.equal(calls.length, 2);
+  assert.doesNotMatch(calls[1], /^\s*(reason|agentReportStatus)\s*$/m);
+  assert.match(calls[1], /suiteRunningStatus/);
+});
+
+test("drops only the verdict when the API knows the reason", async () => {
+  const calls: string[] = [];
+  await requestWithGenerationReason(
+    async (query) => {
+      calls.push(query);
+      if (calls.length === 1)
+        throw new Error('Cannot query field "agentReportStatus" on type "FetchAnalysisSuiteResponse".');
+      return {};
+    },
+    FetchAnalysisSuites,
+    {},
+  );
+
+  assert.equal(calls[1], withoutFields(FetchAnalysisSuites, ["agentReportStatus"]));
+  assert.equal(calls[1].match(/^\s*reason\s*$/gm)?.length, 5);
 });
 
 test("passes any other failure through untouched, without a retry", async () => {

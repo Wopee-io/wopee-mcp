@@ -328,3 +328,32 @@ test("verdictGateDisagreed only splits a pass, like CMD rowVerdict", () => {
   assert.equal(byId["US001:TC003"].verdictGateDisagreed, false);
   assert.equal(byId["US001:TC003"].executedTestCaseUuid, null);
 });
+
+test("an analysis whose crawl failed and generated nothing carries a crawlOutcome", () => {
+  const reason = "The crawl reported FAILED: the journeys passed, but the locator constraint was not followed";
+  const failed = { uuid: "g", isGenerated: false, status: "FAILED", reason };
+  const inv = buildTestInventory([
+    {
+      suite: {
+        ...A001,
+        suiteType: "ANALYSIS",
+        executionStatus: "FINISHED",
+        agentReportStatus: "FAILED",
+        generatedAnalysisDataState: { appContext: failed, userStories: failed, testCases: failed },
+      },
+      artifactContent: null,
+      execGroups: [],
+    },
+  ]);
+  const a = inv.analyses[0];
+
+  assert.equal(a.regularTestCount, 0);
+  assert.match(a.crawlOutcome ?? "", /^Crawl failed, nothing generated\. The crawl reported FAILED: the journeys passed/);
+});
+
+test("a generated analysis has no crawlOutcome", () => {
+  const inv = buildTestInventory([
+    { suite: A001, artifactContent: artifact({ reusable: 0, stories: [{ us: "US001", count: 1 }] }), execGroups: [] },
+  ]);
+  assert.equal(inv.analyses[0].crawlOutcome, null);
+});

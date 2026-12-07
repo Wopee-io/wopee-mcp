@@ -14,6 +14,6 @@ export function formatAnalysisDispatched(suite: AnalysisSuite): string {
     ...(suite.name ? [`- Name: ${suite.name}`] : []),
     "",
     "Poll wopee_fetch_analysis_suites every 30-60 s and find this Suite UUID; expect 5-10 minutes.",
-    "The analysis is done when its suiteRunningStatus is no longer IN_PROGRESS and its user stories and test cases show as generated. Do not dispatch it again meanwhile.",
+    "The analysis is done when its suiteRunningStatus is no longer IN_PROGRESS and its user stories and test cases show as generated, or when it carries a crawlOutcome: then the crawl failed or generated nothing, so stop polling and report it. Do not dispatch it again meanwhile.",
   ].join("\n");
 }
