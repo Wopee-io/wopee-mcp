@@ -40,13 +40,19 @@ export function formatDispatchSuccess(
     );
   }
 
+  const runUuids = testCases.map((tc) => `"${tc.uuid}"`).join(", ");
   lines.push(
     "",
-    "IMPORTANT: These tests are RUNNING asynchronously. Do NOT report them as passed or failed.",
-    "Tell the user their tests are running and results will be available shortly (typically 1-3 minutes).",
-    insideCommander
-      ? "You will receive a follow-up notification in chat when tests complete with full results."
-      : `Poll wopee_fetch_recent_executions (or wopee_fetch_executed_test_cases with suiteUuid ${analysisSuiteUuid}, analysisIdentifier ${analysisIdentifier} and the executedTestCaseUuid, which also returns the full agent report) every 30-60 s until executionStatus is FINISHED or FAILED, then read agentReportStatus for the verdict.`,
+    "IMPORTANT: These tests are RUNNING. Do NOT report them as passed or failed yet.",
+    ...(insideCommander
+      ? [
+          "Tell the user their tests are running and results will be available shortly (typically 1-3 minutes).",
+          "You will receive a follow-up notification in chat when tests complete with full results.",
+        ]
+      : [
+          `Next: call wopee_wait_for_execution with suiteUuid ${analysisSuiteUuid}, analysisIdentifier ${analysisIdentifier} and executedTestCaseUuids [${runUuids}]. It returns the verdicts, or "still running" before your tool-call time limit: call it again with the same input until every run has finished, then report each verdict (agentReportStatus) in this conversation without waiting for the user to ask.`,
+          `Only if your client cannot call it: poll wopee_fetch_executed_test_cases with suiteUuid ${analysisSuiteUuid}, analysisIdentifier ${analysisIdentifier} and the executedTestCaseUuid (it also returns the full agent report) every 30-60 s until executionStatus is FINISHED or FAILED.`,
+        ]),
   );
 
   return lines.join("\n");
