@@ -1,0 +1,42 @@
+// The text wopee_wait_for_execution returns.
+import { parseVerdictIntegrity } from "../shared/verdictIntegrity.js";
+import type { WaitOutcome } from "./logic.js";
+
+type Run = {
+  uuid: string;
+  userStoryId: string;
+  testCaseId: string;
+  executionStatus: string;
+  agentReportStatus: string | null;
+  verdictIntegrity?: string | null;
+};
+
+const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
+
+export function formatWaitOutcome<T extends Run>(
+  outcome: WaitOutcome<T>,
+  suiteUuid: string,
+): string {
+  if (outcome.kind === "none")
+    return `No run to wait for in analysis suite ${suiteUuid}: none of the given runs is in it, or none is in progress. suiteUuid must be the run's analysisSuiteUuid (wopee_dispatch_agent prints it), not the run's own suiteUuid. Read finished runs with wopee_fetch_executed_test_cases.`;
+
+  const done = outcome.runs.filter(
+    (run) => run.executionStatus !== "IN_PROGRESS",
+  );
+  if (outcome.kind === "running") {
+    const lines = outcome.runs.map(
+      (run) =>
+        `- ${run.testCaseId} (${run.uuid}): ${run.executionStatus}${run.agentReportStatus ? `, ${run.agentReportStatus}` : ""}`,
+    );
+    return [
+      `Still running after ${seconds(outcome.waitedMs)}: ${done.length} of ${outcome.runs.length} runs finished. Call wopee_wait_for_execution again with the same input to keep waiting, then report the verdicts.`,
+      ...lines,
+    ].join("\n");
+  }
+
+  const runs = outcome.runs.map((run) => ({
+    ...run,
+    verdictIntegrity: parseVerdictIntegrity(run.verdictIntegrity),
+  }));
+  return `All ${runs.length} runs finished after ${seconds(outcome.waitedMs)}. agentReportStatus is the verdict; when integrityFlagged is true, a verdict gate disagreed with it (see verdictIntegrity). Full agent reports: wopee_fetch_executed_test_cases with an executedTestCaseUuid.\n${JSON.stringify(runs, null, 2)}`;
+}

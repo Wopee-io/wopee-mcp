@@ -92,6 +92,7 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_dispatch_agent` | Starts the testing agent on chosen test cases of an analysis. Returns run handles, not results | write | **async**, minutes |
 | `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status and a short report | read | seconds |
 | `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report | read | seconds |
+| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 200) so the agent calls it again. Lets a chat get the verdict without a second prompt | read | up to `timeoutSeconds` |
 | `wopee_fetch_artifact` | Reads `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES`, `PLAYWRIGHT_CODE` or `PROJECT_CONTEXT` | read | seconds |
 | `wopee_update_artifact` | Replaces one of those artifacts with content from the agent (whole file, not a patch) | write | seconds |
 | `wopee_generate_artifact` | Generates app context, user stories, test cases or steps with Wopee.io's AI | write | up to 5 min; `async: true` for large `TEST_CASES` |
@@ -125,7 +126,7 @@ Three MCP prompts. In Claude Code they appear as slash commands, for example `/m
 1. **See what you have:** `wopee_fetch_test_inventory` (read-only), then `wopee_fetch_analysis_suites` for suite UUIDs and analysis identifiers.
 2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. Poll `wopee_fetch_analysis_suites` until it finishes (several minutes). Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
 3. **Run tests:** `wopee_dispatch_agent` with the analysis suite UUID, analysis identifier and test cases. It returns at once with run handles, not the verdict.
-4. **Read the verdict:** poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s until the run is finished, then read the agent report.
+4. **Read the verdict:** `wopee_wait_for_execution` with the run handles waits until the runs finish and returns the verdicts; call it again while it answers "still running". Clients that cannot wait poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s instead.
 5. **Report failures:** `wopee_create_github_issue` with the failed run's `executedTestCaseUuid` files it with the failing step, screenshot and a link to the run.
 
 ### Visual checks

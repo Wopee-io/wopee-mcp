@@ -6,7 +6,7 @@ import { serverInstructions } from "./instructions.ts";
 test("instructions tell a chat how to get a run's verdict", () => {
   const text = serverInstructions();
   assert.match(text, /wopee_dispatch_agent only starts them/);
-  assert.match(text, /wopee_fetch_executed_test_cases/);
+  assert.match(text, /wopee_wait_for_execution/);
   assert.doesNotMatch(text, /read-only/);
 });
 
