@@ -73,11 +73,16 @@ test("omits the runName line for a row from an api that predates it", () => {
   assert.match(out, /executedTestCaseUuid: aaaaaaaa/);
 });
 
-test("outside Commander, tells the caller to poll instead of waiting for a chat notification", () => {
+test("outside Commander, sends the caller to wopee_wait_for_execution, not to a poll loop or the user (backlog#5194)", () => {
   const out = formatDispatchSuccess([row()], input, { insideCommander: false });
 
   assert.equal(out.includes("notification in chat"), false);
-  assert.match(out, /Poll wopee_fetch_recent_executions/);
+  assert.equal(out.includes("Tell the user their tests are running"), false);
+  assert.match(
+    out,
+    /Next: call wopee_wait_for_execution with suiteUuid analysis-1, analysisIdentifier A001 and executedTestCaseUuids \["aaaaaaaa-1111-2222-3333-444444444444"\]/,
+  );
+  assert.match(out, /Only if your client cannot call it: poll/);
 });
 
 test("tracks the run by the analysis suite, never by the run's own suite", () => {
@@ -102,6 +107,7 @@ test("inside Commander, promises the chat notification", () => {
   const out = formatDispatchSuccess([row()], input, { insideCommander: true });
 
   assert.match(out, /follow-up notification in chat/);
+  assert.equal(out.includes("wopee_wait_for_execution"), false);
 });
 
 test("a usage-limit error is reported as such, with its reset time, and not as retryable", () => {
