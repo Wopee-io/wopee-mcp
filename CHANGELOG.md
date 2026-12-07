@@ -1,3 +1,10 @@
+## [1.44.2](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.1...v1.44.2) (2026-12-07)
+
+
+### Bug Fixes
+
+  **tools:**point a dispatch at wopee_wait_for_execution, not at a poll loop (backlog[#5194](https://github.com/Wopee-io/wopee-mcp/issues/5194)) ([#115](https://github.com/Wopee-io/wopee-mcp/issues/115))([3351df9](https://github.com/Wopee-io/wopee-mcp/commit/3351df95ee8e0989482e26055134bd346d884541))
+
 ## [1.44.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.0...v1.44.1) (2026-12-07)
 
 
