@@ -1,3 +1,23 @@
+## [1.44.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.0...v1.44.1) (2026-12-07)
+
+
+### Bug Fixes
+
+  **tools:**say when an analysis' crawl failed and generated nothing (backlog[#5122](https://github.com/Wopee-io/wopee-mcp/issues/5122)) ([#114](https://github.com/Wopee-io/wopee-mcp/issues/114))([d37e5cf](https://github.com/Wopee-io/wopee-mcp/commit/d37e5cff545bd52873f119129c0e2f9b5fc03236))
+A crawl that failed left its analysis FINISHED with every section
+NOT_STARTED, which wopee_fetch_analysis_suites and wopee_fetch_test_inventory
+showed exactly like an analysis still to be generated, so an agent following
+the dispatch guidance polled forever.
+
+- The suites query asks for the crawl verdict (agentReportStatus).
+- Each analysis whose crawl failed, errored or generated nothing gets a
+  crawlOutcome: what happened, the API's reason, and the rerun call with
+  mode FULL. Both tools return it; the dispatch text says to stop polling
+  when it appears.
+- Reads retry without agentReportStatus and reason when the API does not
+  know them. wopee_fetch_test_inventory now goes through that retry too: it
+  failed outright against an API without reason.
+
 # [1.44.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.43.2...v1.44.0) (2026-12-07)
 
 
