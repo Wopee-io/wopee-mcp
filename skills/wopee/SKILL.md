@@ -101,7 +101,7 @@ The table is generated from the server's tool and prompt definitions.
 | `wopee_fetch_executed_test_cases` | read | Retrieve results of test cases executed by the autonomous agent. |
 | `wopee_fetch_recent_executions` | read | Fetch the most recent test case executions for the current project (up to 20, newest first). |
 | `wopee_fetch_test_inventory` | read | The authoritative tool for how many tests exist and their latest status. |
-| `wopee_wait_for_execution` | write | Wait for runs started with wopee_dispatch_agent to finish and return their verdicts, so the user gets the result in the same conversation. |
+| `wopee_wait_for_execution` | read | Wait for runs started with wopee_dispatch_agent to finish and return their verdicts, so the user gets the result in the same conversation. |
 | `wopee_fetch_variables` | read | Read the run-time variables (additionalVariables) that drive analysis/agent runs, at either level. |
 | `wopee_update_variables` | write | Upsert the run-time variables (additionalVariables) that drive analysis/agent runs, at either level. |
 | `wopee_setup_check` | read | Verify that Wopee.io is connected: returns the project name and UUID, app URL, plan, steps left, reset time and the Commander link for the project of WOPEE_API_KEY, and names the problem when the key belongs to another project than WOPEE_PROJECT_UUID, the UUID is missing or the key is rejected. |

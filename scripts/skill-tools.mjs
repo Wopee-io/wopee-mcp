@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { TOOLS } from "../build/tools/index.js";
 import { PROMPTS } from "../build/prompts/index.js";
 import { COMMANDER_ONLY_TOOLS } from "../build/tools/shared/toolAvailability.js";
+import { TOOL_SAFETY } from "../build/tools/shared/toolSafety.js";
 
 const SKILL = fileURLToPath(new URL("../skills/wopee/SKILL.md", import.meta.url));
 const START = "<!-- generated:tools start (npm run skill) -->";
@@ -23,7 +24,7 @@ const firstSentence = (text) => {
   return text.trim();
 };
 
-const access = (name) => (/^wopee_(fetch_|read_|search_|setup_check$)/.test(name) ? "read" : "write");
+const access = (name) => (TOOL_SAFETY[name].writes ? "write" : "read");
 const cell = (text) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 
 // The tools an agent with this skill is offered: it connects with a project API key, never as
