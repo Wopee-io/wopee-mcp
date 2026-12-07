@@ -12,6 +12,7 @@ import type {
   FetchExecutedTestCasesResponse,
 } from "../shared/types.js";
 import { parseVerdictIntegrity, type VerdictIntegrity } from "../shared/verdictIntegrity.js";
+import { describeCrawlOutcome } from "../shared/crawlOutcome.js";
 
 // The special user story that holds reusable blocks (building blocks referenced
 // by other test cases' steps, not independently runnable). Forced onto reusable
@@ -65,6 +66,8 @@ export type AnalysisInventory = {
   suiteUuid: string;
   name: string | null;
   suiteRunningStatus: string | null;
+  /** Set when the crawl failed or generated nothing: what happened and how to rerun it. */
+  crawlOutcome: string | null;
   regularTestCount: number;
   reusableBlockCount: number;
   statusSummary: Record<string, number>; // over REGULAR (runnable) test cases only
@@ -205,6 +208,7 @@ function buildAnalysisInventory({
     suiteUuid: suite.uuid,
     name: suite.name,
     suiteRunningStatus: suite.suiteRunningStatus,
+    crawlOutcome: describeCrawlOutcome(suite),
     regularTestCount,
     reusableBlockCount,
     statusSummary,

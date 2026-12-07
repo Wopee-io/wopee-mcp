@@ -1,6 +1,7 @@
 import { requireProjectUuid } from "../../utils/getConfig.js";
 import { requestClient } from "../../utils/requestClient.js";
 import { _describeError, _parseError } from "../shared/helpers.js";
+import { requestWithGenerationReason } from "../shared/generationReasonFallback.js";
 import {
   AnalysisSuite,
   ArtifactType,
@@ -23,7 +24,7 @@ export const wopeeFetchTestInventory = {
   config: {
     title: "Count tests by status",
     description:
-      "The authoritative tool for how many tests exist and their latest status. Returns, per analysis, the FULL list of authored test cases joined with their latest execution status — including never-run ones as NOT_RUN. Use this for questions like 'how many tests do I have', 'list the scenarios/test cases in A001', or 'show executed and not-run tests in one table'. Terminology: a 'scenario' is a test case; test cases are grouped under user stories (US001) and identified as US001:TC001. Reusable blocks (user story R001) are counted separately (reusableBlockCount) and are building blocks, not runnable, so they never carry an execution status. Regular tests are all non-R001 test cases. Read-only. Takes an optional analysisIdentifier (e.g. A001) to scope to one analysis; omit to cover every analysis in the project. Prefer this over wopee_fetch_recent_executions / wopee_fetch_executed_test_cases when the user asks about totals or the complete list — those return only test cases that have already run. Each test case carries executedTestCaseUuid (the latest run's uuid, the same one wopee_dispatch_agent returns), verdictGateDisagreed (true when a verdict gate disagreed with a PASSED verdict — report it alongside the pass) and, for such a test, verdictGates: the verdict the gates gave and each gate with its evidence, so you can say why. Status UNKNOWN means the execution history could not be read (the reason is in the analysis's executionHistoryError); do not report such tests as not run.",
+      "The authoritative tool for how many tests exist and their latest status. Returns, per analysis, the FULL list of authored test cases joined with their latest execution status — including never-run ones as NOT_RUN. Use this for questions like 'how many tests do I have', 'list the scenarios/test cases in A001', or 'show executed and not-run tests in one table'. Terminology: a 'scenario' is a test case; test cases are grouped under user stories (US001) and identified as US001:TC001. Reusable blocks (user story R001) are counted separately (reusableBlockCount) and are building blocks, not runnable, so they never carry an execution status. Regular tests are all non-R001 test cases. Read-only. Takes an optional analysisIdentifier (e.g. A001) to scope to one analysis; omit to cover every analysis in the project. Prefer this over wopee_fetch_recent_executions / wopee_fetch_executed_test_cases when the user asks about totals or the complete list — those return only test cases that have already run. Each test case carries executedTestCaseUuid (the latest run's uuid, the same one wopee_dispatch_agent returns), verdictGateDisagreed (true when a verdict gate disagreed with a PASSED verdict — report it alongside the pass) and, for such a test, verdictGates: the verdict the gates gave and each gate with its evidence, so you can say why. Status UNKNOWN means the execution history could not be read (the reason is in the analysis's executionHistoryError); do not report such tests as not run. crawlOutcome, when set, says the analysis' crawl failed or generated nothing, why, and how to rerun it: report it rather than calling the analysis empty or not generated yet.",
     inputSchema: WopeeFetchTestInventoryInputSchema.shape,
   },
   handler: async (input: WopeeFetchTestInventoryInput) => {
@@ -32,9 +33,9 @@ export const wopeeFetchTestInventory = {
 
       const parsed = WopeeFetchTestInventoryInputSchema.parse(input ?? {});
 
-      const suitesResult = await requestClient<{
+      const suitesResult = await requestWithGenerationReason<{
         fetchAnalysisSuites: AnalysisSuite[];
-      }>(FetchAnalysisSuites, { projectUuid: WOPEE_PROJECT_UUID });
+      }>(requestClient, FetchAnalysisSuites, { projectUuid: WOPEE_PROJECT_UUID });
 
       let suites = suitesResult?.fetchAnalysisSuites ?? [];
       if (parsed.analysisIdentifier)

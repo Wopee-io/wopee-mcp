@@ -124,7 +124,7 @@ Three MCP prompts. In Claude Code they appear as slash commands, for example `/m
 ## Typical workflow
 
 1. **See what you have:** `wopee_fetch_test_inventory` (read-only), then `wopee_fetch_analysis_suites` for suite UUIDs and analysis identifiers.
-2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. Poll `wopee_fetch_analysis_suites` until it finishes (several minutes). Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
+2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. Poll `wopee_fetch_analysis_suites` until it finishes (several minutes); a `crawlOutcome` on the analysis means its crawl failed or generated nothing, and says why and how to rerun it. Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
 3. **Run tests:** `wopee_dispatch_agent` with the analysis suite UUID, analysis identifier and test cases. It returns at once with run handles, not the verdict.
 4. **Read the verdict:** `wopee_wait_for_execution` with the run handles waits until the runs finish and returns the verdicts; call it again while it answers "still running". Clients that cannot wait poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s instead.
 5. **Report failures:** `wopee_create_github_issue` with the failed run's `executedTestCaseUuid` files it with the failing step, screenshot and a link to the run.

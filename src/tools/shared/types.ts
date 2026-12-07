@@ -113,6 +113,8 @@ export type AnalysisSuite = {
   executionStatus: ExecutionStatus | null;
   analysisIdentifier: string | null;
   suiteRunningStatus: SuiteRunningStatus | null;
+  /** The crawl's verdict. Absent from an API that predates it. */
+  agentReportStatus?: ReportStatus | null;
   createdAt: string;
   updatedAt: string;
   generatedAnalysisDataState: GeneratedAnalysisDataState | null;
