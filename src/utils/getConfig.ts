@@ -16,9 +16,15 @@ type FileKey = (typeof FILE_KEYS)[number];
 type Values = Partial<Record<FileKey, string>>;
 
 // Client configs pass unset variables through as "" (e.g. "${WOPEE_API_URL}" in mcp.json), so an
-// empty value means "not set", never "use an empty URL". The same holds for every file below.
-const present = (value: string | undefined): string | null =>
-  value?.trim() || null;
+// empty value means "not set", never "use an empty URL". Some clients (GitHub Copilot) pass an unset
+// "${WOPEE_API_KEY}" through as that literal text instead; a value that is only an unexpanded
+// reference means "not set" too, so the lookup falls through to .env and the credentials file.
+// The same holds for every file below.
+const UNEXPANDED_REFERENCE = /^\$\{[^}]*\}$/;
+const present = (value: string | undefined): string | null => {
+  const trimmed = value?.trim();
+  return trimmed && !UNEXPANDED_REFERENCE.test(trimmed) ? trimmed : null;
+};
 const fromEnv = (name: string): string | null => present(process.env[name]);
 
 /**
@@ -205,12 +211,28 @@ export const getConfig = () => {
   };
 };
 
-/** What a tool says when it has no credentials: how to connect, never "paste your key". */
+/**
+ * What a tool says when it has no credentials: how to connect, never "paste your key". It names the
+ * folders it read .env from (paths only, never a value), so a server started outside the repo shows.
+ */
 export function notConnectedMessage(missing: string[]): string {
+  const names = missing.join(" or ");
   if (remote.getStore()) {
-    return `Wopee.io is not connected: no ${missing.join(" or ")} for this connection. Reconnect the Wopee.io server from your MCP client, then try again.`;
+    return `Wopee.io is not connected: no ${names} for this connection. Reconnect the Wopee.io server from your MCP client, then try again.`;
   }
-  return `Wopee.io is not connected: no ${missing.join(" or ")} in the environment, the workspace .env.local or .env, or ~/.config/wopee/credentials.json. Run \`npx -y @wopee-io/init\` in this repo, then try again (no restart needed).`;
+  const folders = workspaceFolders().join(", ");
+  const init =
+    "Run `npx -y @wopee-io/init` in this repo, then try again (no restart needed).";
+  if (workspaceRoots.length > 0) {
+    return `Wopee.io is not connected: no ${names} in the MCP server's environment, in .env.local or .env in ${folders}, or in ~/.config/wopee/credentials.json. ${init}`;
+  }
+  // No MCP roots (GitHub Copilot sends none): only the folder the client started the server in is
+  // read, and that need not be the repo. Name the fixes that do not depend on it.
+  return [
+    `Wopee.io is not connected: no ${names} in the MCP server's environment, in .env.local or .env in ${folders} (the folder the server started in; the MCP client reported no workspace folders), or in ~/.config/wopee/credentials.json.`,
+    init,
+    'If the repo\'s .env is in another folder, the server cannot see it. Then either set WOPEE_API_KEY and WOPEE_PROJECT_UUID in your shell profile and pass them in the MCP config\'s "env" as "${WOPEE_API_KEY:-}" and "${WOPEE_PROJECT_UUID:-}" (then quit and restart the client), or save the key in ~/.config/wopee/credentials.json: https://github.com/Wopee-io/wopee-mcp#where-the-server-looks',
+  ].join(" ");
 }
 
 export class NotConnectedError extends Error {
