@@ -1,3 +1,10 @@
+## [1.45.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.45.0...v1.45.1) (2026-12-09)
+
+
+### Bug Fixes
+
+  **config:**say how to connect when the client sends no MCP roots (backlog[#5309](https://github.com/Wopee-io/wopee-mcp/issues/5309)) ([#116](https://github.com/Wopee-io/wopee-mcp/issues/116))([e8ab9f5](https://github.com/Wopee-io/wopee-mcp/commit/e8ab9f533c94a6ed558112d0c8be5cadfee68fb5))
+
 # [1.45.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.44.2...v1.45.0) (2026-12-07)
 
 
