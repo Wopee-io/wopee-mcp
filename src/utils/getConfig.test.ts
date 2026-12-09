@@ -73,6 +73,18 @@ test("an empty WOPEE_API_URL, as an unset ${WOPEE_API_URL} expands to, counts as
   assert.equal(getConfig().WOPEE_API_URL, "https://api.wopee.io");
 });
 
+test("an unexpanded ${...} reference, as GitHub Copilot passes for an unset variable, counts as unset", () => {
+  write(join(workspace, ".env"), "WOPEE_API_KEY=file-key\n");
+  process.env.WOPEE_API_KEY = "${WOPEE_API_KEY}";
+  process.env.WOPEE_PROJECT_UUID = "${WOPEE_PROJECT_UUID:-}";
+  process.env.WOPEE_API_URL = "${env:WOPEE_API_URL}";
+
+  const config = getConfig();
+  assert.equal(config.WOPEE_API_KEY, "file-key");
+  assert.equal(config.WOPEE_PROJECT_UUID, null);
+  assert.equal(config.WOPEE_API_URL, "https://api.wopee.io");
+});
+
 test("a set WOPEE_API_URL is used as given", () => {
   process.env.WOPEE_API_URL = "https://api.example.wopee.io";
   assert.equal(getConfig().WOPEE_API_URL, "https://api.example.wopee.io");
@@ -265,7 +277,7 @@ test("without MCP roots, the not-connected message names the folder it read and 
   assert.ok(message.includes(process.cwd()), "names the working directory");
   assert.match(message, /reported no workspace folders/);
   assert.match(message, /npx -y @wopee-io\/init/);
-  assert.ok(message.includes('"${WOPEE_API_KEY}"'), "names the env reference");
+  assert.ok(message.includes('"${WOPEE_API_KEY:-}"'), "names the env reference");
   assert.match(message, /shell profile/);
   assert.match(message, /~\/\.config\/wopee\/credentials\.json/);
   assert.doesNotMatch(message, /repo-key/);

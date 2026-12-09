@@ -16,9 +16,15 @@ type FileKey = (typeof FILE_KEYS)[number];
 type Values = Partial<Record<FileKey, string>>;
 
 // Client configs pass unset variables through as "" (e.g. "${WOPEE_API_URL}" in mcp.json), so an
-// empty value means "not set", never "use an empty URL". The same holds for every file below.
-const present = (value: string | undefined): string | null =>
-  value?.trim() || null;
+// empty value means "not set", never "use an empty URL". Some clients (GitHub Copilot) pass an unset
+// "${WOPEE_API_KEY}" through as that literal text instead; a value that is only an unexpanded
+// reference means "not set" too, so the lookup falls through to .env and the credentials file.
+// The same holds for every file below.
+const UNEXPANDED_REFERENCE = /^\$\{[^}]*\}$/;
+const present = (value: string | undefined): string | null => {
+  const trimmed = value?.trim();
+  return trimmed && !UNEXPANDED_REFERENCE.test(trimmed) ? trimmed : null;
+};
 const fromEnv = (name: string): string | null => present(process.env[name]);
 
 /**
@@ -225,7 +231,7 @@ export function notConnectedMessage(missing: string[]): string {
   return [
     `Wopee.io is not connected: no ${names} in the MCP server's environment, in .env.local or .env in ${folders} (the folder the server started in; the MCP client reported no workspace folders), or in ~/.config/wopee/credentials.json.`,
     init,
-    'If the repo\'s .env is in another folder, the server cannot see it. Then either set WOPEE_API_KEY and WOPEE_PROJECT_UUID in your shell profile and pass them in the MCP config\'s "env" as "${WOPEE_API_KEY}" and "${WOPEE_PROJECT_UUID}" (then quit and restart the client), or save the key in ~/.config/wopee/credentials.json: https://github.com/Wopee-io/wopee-mcp#where-the-server-looks',
+    'If the repo\'s .env is in another folder, the server cannot see it. Then either set WOPEE_API_KEY and WOPEE_PROJECT_UUID in your shell profile and pass them in the MCP config\'s "env" as "${WOPEE_API_KEY:-}" and "${WOPEE_PROJECT_UUID:-}" (then quit and restart the client), or save the key in ~/.config/wopee/credentials.json: https://github.com/Wopee-io/wopee-mcp#where-the-server-looks',
   ].join(" ");
 }
 

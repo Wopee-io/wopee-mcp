@@ -32,7 +32,7 @@ Make sure git ignores the file (`git check-ignore .env`). The server reads `.env
 | --- | --- | --- |
 | Claude Code | `.mcp.json` | `{ "mcpServers": { "wopee": { "command": "npx", "args": ["-y", "wopee-mcp"] } } }` |
 | Cursor | `.cursor/mcp.json` | `{ "mcpServers": { "wopee": { "command": "npx", "args": ["-y", "wopee-mcp"] } } }` |
-| GitHub Copilot (VS Code) | `.mcp.json` | `{ "mcpServers": { "wopee": { "type": "stdio", "command": "npx", "args": ["-y", "wopee-mcp"], "env": { "WOPEE_API_KEY": "${WOPEE_API_KEY}", "WOPEE_PROJECT_UUID": "${WOPEE_PROJECT_UUID}" }, "tools": ["*"] } } }` |
+| GitHub Copilot (VS Code) | `.mcp.json` | `{ "mcpServers": { "wopee": { "type": "stdio", "command": "npx", "args": ["-y", "wopee-mcp"], "env": { "WOPEE_API_KEY": "${WOPEE_API_KEY:-}", "WOPEE_PROJECT_UUID": "${WOPEE_PROJECT_UUID:-}" }, "tools": ["*"] } } }` |
 | OpenCode | `opencode.json` | `{ "mcp": { "wopee": { "type": "local", "command": ["npx", "-y", "wopee-mcp"], "enabled": true } } }` |
 
 Codex reads project config only in trusted projects, so add the server to `~/.codex/config.toml`:
@@ -46,7 +46,7 @@ args = ["-y", "wopee-mcp"]
 - Keep `command` and `args` as separate fields. Clients start the server without a shell, so `"command": "npx wopee-mcp"` in one string does not work everywhere.
 - On native Windows (not WSL), Claude Code needs `cmd /c` in front of `npx`: `"command": "cmd", "args": ["/c", "npx", "-y", "wopee-mcp"]`.
 - Values in the MCP process environment still win, so existing configs with `env` blocks or `${VAR}` references keep working.
-- GitHub Copilot in VS Code reads the workspace `.mcp.json` (the same file as Claude Code) and `~/.copilot/mcp-config.json`, both with `mcpServers`. Copilot reports no workspace folders (MCP roots), so the server finds the repo's `.env` only when it starts in the repo folder. The `${WOPEE_API_KEY}` and `${WOPEE_PROJECT_UUID}` references above avoid that: set both variables in your shell profile (`setx` on Windows), then quit and restart VS Code. The key never goes in the file. `.vscode/mcp.json` with `servers` is the format of VS Code's older **Local** sessions, removed by February 2027; Copilot chats get those entries only forwarded, without `envFile`. Setup and migration: [GitHub Copilot guide](https://docs.wopee.io/guides/wopee-mcp/github-copilot/).
+- GitHub Copilot in VS Code reads the workspace `.mcp.json` (the same file as Claude Code) and `~/.copilot/mcp-config.json`, both with `mcpServers`. Copilot reports no workspace folders (MCP roots), so the server finds the repo's `.env` only when it starts in the repo folder. The `${WOPEE_API_KEY:-}` and `${WOPEE_PROJECT_UUID:-}` references above avoid that: set both variables in your shell profile (`setx` on Windows), then quit and restart VS Code. Keep the `:-`: Copilot passes an unset `${WOPEE_API_KEY}` through as literal text. The server ignores such an unexpanded value and falls back to `.env` and the credentials file, and `:-` makes the fallback explicit. The key never goes in the file. `.vscode/mcp.json` with `servers` is the format of VS Code's older **Local** sessions, removed by February 2027; Copilot chats get those entries only forwarded, without `envFile`. Setup and migration: [GitHub Copilot guide](https://docs.wopee.io/guides/wopee-mcp/github-copilot/).
 
 ### Where the server looks
 
