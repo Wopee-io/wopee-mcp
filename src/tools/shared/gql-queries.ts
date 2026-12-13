@@ -322,6 +322,25 @@ export const FetchRecentExecutedTestCases = `
   }
 `;
 
+export const FetchRunEvidence = `
+  query FetchRunEvidence($projectUuid: ID!, $executedTestCaseUuids: [ID!]!) {
+    fetchRunEvidence(
+      projectUuid: $projectUuid
+      executedTestCaseUuids: $executedTestCaseUuids
+    ) {
+      executedTestCaseUuid
+      runUrl
+      failingStep {
+        name
+        source
+      }
+      screenshotUrl
+      screenshotCaption
+      screenshotExpiresAt
+    }
+  }
+`;
+
 export const CreateGitHubIssue = `
   mutation CreateGitHubIssue(
     $projectUuid: ID!

@@ -1,10 +1,19 @@
 // The text wopee_fetch_recent_executions returns.
 import type { ExecutedTestCase } from "../shared/types.js";
+import {
+  EVIDENCE_NOTE,
+  evidenceLines,
+  hasEvidence,
+  type RunEvidenceByUuid,
+} from "../shared/runEvidence.js";
 import { verdictGateLines } from "../shared/verdictIntegrity.js";
 
 const REPORT_PREVIEW_LENGTH = 200;
 
-export function formatRecentExecutions(executions: ExecutedTestCase[]): string {
+export function formatRecentExecutions(
+  executions: ExecutedTestCase[],
+  evidence: RunEvidenceByUuid = new Map(),
+): string {
   const lines: string[] = [
     `Recent test executions (${executions.length} most recent):`,
     "",
@@ -23,6 +32,7 @@ export function formatRecentExecutions(executions: ExecutedTestCase[]): string {
       // run's agent suite, which that tool does not accept.
       `  analysisSuiteUuid: ${tc.analysisSuiteUuid}`,
       ...verdictGateLines(tc).map((line) => `  ${line}`),
+      ...evidenceLines(tc.uuid, evidence).map((line) => `  ${line}`),
     );
 
     // Any report, not only a FINISHED run's: an incomplete run's report is what names the
@@ -43,6 +53,13 @@ export function formatRecentExecutions(executions: ExecutedTestCase[]): string {
     "",
     "For a run's full report, call wopee_fetch_executed_test_cases with suiteUuid = the run's analysisSuiteUuid, its analysisIdentifier and its executedTestCaseUuid.",
   );
+  if (
+    hasEvidence(
+      executions.map((tc) => tc.uuid),
+      evidence,
+    )
+  )
+    lines.push("", EVIDENCE_NOTE);
 
   return lines.join("\n");
 }

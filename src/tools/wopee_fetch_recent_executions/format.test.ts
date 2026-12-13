@@ -85,3 +85,35 @@ test("prints the verdict before the execution status", () => {
 
   assert.match(out, /→ INCOMPLETE/);
 });
+
+test("a run's links are listed under it, with one note on who can open them", () => {
+  const evidence = new Map([
+    [
+      "run-1111",
+      {
+        executedTestCaseUuid: "run-1111",
+        runUrl: "https://cmd.wopee.io/tests?projectId=p&suiteId=s&tab=RUNS",
+        failingStep: null,
+        screenshotUrl: "https://api.wopee.io/run-img/run-1111/1.sig.jpg",
+        screenshotCaption: "AGENT FINISHED",
+        screenshotExpiresAt: "2026-12-20T12:00:00.000Z",
+      },
+    ],
+  ]);
+  const out = formatRecentExecutions(
+    [run(), run({ uuid: "run-2222" })],
+    evidence,
+  );
+
+  assert.match(
+    out,
+    /  runUrl: https:\/\/cmd\.wopee\.io\/tests\?projectId=p&suiteId=s&tab=RUNS\n/,
+  );
+  assert.match(
+    out,
+    /  screenshotUrl: https:\/\/api\.wopee\.io\/run-img\/run-1111\/1\.sig\.jpg \(expires 2026-12-20T12:00:00\.000Z\)/,
+  );
+  assert.equal(out.match(/runUrl: /g)?.length, 1);
+  assert.equal(out.match(/signed-in member of the project/g)?.length, 1);
+  assert.doesNotMatch(formatRecentExecutions([run()]), /runUrl|screenshotUrl/);
+});
