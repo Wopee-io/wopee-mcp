@@ -1,4 +1,10 @@
 // The text wopee_wait_for_execution returns.
+import {
+  EVIDENCE_NOTE,
+  hasEvidence,
+  withEvidence,
+  type RunEvidenceByUuid,
+} from "../shared/runEvidence.js";
 import { parseVerdictIntegrity } from "../shared/verdictIntegrity.js";
 import type { WaitOutcome } from "./logic.js";
 
@@ -16,6 +22,7 @@ const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
 export function formatWaitOutcome<T extends Run>(
   outcome: WaitOutcome<T>,
   suiteUuid: string,
+  evidence: RunEvidenceByUuid = new Map(),
 ): string {
   if (outcome.kind === "none")
     return `No run to wait for in analysis suite ${suiteUuid}: none of the given runs is in it, or none is in progress. suiteUuid must be the run's analysisSuiteUuid (wopee_dispatch_agent prints it), not the run's own suiteUuid. Read finished runs with wopee_fetch_executed_test_cases.`;
@@ -35,8 +42,14 @@ export function formatWaitOutcome<T extends Run>(
   }
 
   const runs = outcome.runs.map((run) => ({
-    ...run,
+    ...withEvidence(run, evidence),
     verdictIntegrity: parseVerdictIntegrity(run.verdictIntegrity),
   }));
-  return `All ${runs.length} runs finished after ${seconds(outcome.waitedMs)}. agentReportStatus is the verdict; when integrityFlagged is true, a verdict gate disagreed with it (see verdictIntegrity). Full agent reports: wopee_fetch_executed_test_cases with an executedTestCaseUuid.\n${JSON.stringify(runs, null, 2)}`;
+  const note = hasEvidence(
+    runs.map((run) => run.uuid),
+    evidence,
+  )
+    ? `\n\n${EVIDENCE_NOTE}`
+    : "";
+  return `All ${runs.length} runs finished after ${seconds(outcome.waitedMs)}. agentReportStatus is the verdict; when integrityFlagged is true, a verdict gate disagreed with it (see verdictIntegrity). Full agent reports: wopee_fetch_executed_test_cases with an executedTestCaseUuid.\n${JSON.stringify(runs, null, 2)}${note}`;
 }

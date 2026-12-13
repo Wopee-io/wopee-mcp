@@ -1,5 +1,11 @@
 // The text wopee_fetch_executed_test_cases returns.
 import type { FetchExecutedTestCasesResponse } from "../shared/types.js";
+import {
+  EVIDENCE_NOTE,
+  hasEvidence,
+  withEvidence,
+  type RunEvidenceByUuid,
+} from "../shared/runEvidence.js";
 import { parseVerdictIntegrity } from "../shared/verdictIntegrity.js";
 import type { WopeeFetchExecutedTestCasesInput } from "./schema.js";
 
@@ -15,6 +21,7 @@ export function formatExecutedTestCases(
     analysisIdentifier,
     executedTestCaseUuid,
   }: WopeeFetchExecutedTestCasesInput,
+  evidence: RunEvidenceByUuid = new Map(),
 ): string {
   const selected = groups
     .map((group) => ({
@@ -25,13 +32,19 @@ export function formatExecutedTestCases(
         )
         // The gates' JSON, parsed, so the reader sees which gate disagreed and why.
         .map((run) => ({
-          ...run,
+          ...withEvidence(run, evidence),
           verdictIntegrity: parseVerdictIntegrity(run.verdictIntegrity),
         })),
     }))
     .filter((group) => group.executedTestCases.length > 0);
 
-  if (selected.length > 0) return JSON.stringify(selected, null, 2);
+  if (selected.length > 0) {
+    const json = JSON.stringify(selected, null, 2);
+    const shown = selected.flatMap((group) =>
+      group.executedTestCases.map((run) => run.uuid),
+    );
+    return hasEvidence(shown, evidence) ? `${json}\n\n${EVIDENCE_NOTE}` : json;
+  }
 
   // A wrong analysisIdentifier empties the result too, so name it alongside the suite.
   const scope = `analysis suite ${suiteUuid}${analysisIdentifier ? ` (${analysisIdentifier})` : ""}`;

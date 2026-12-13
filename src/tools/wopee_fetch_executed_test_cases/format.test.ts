@@ -140,3 +140,46 @@ test("an empty result names the analysis identifier it was scoped to", () => {
     /No executed test cases found for analysis suite analysis-suite-1 \(A002\)/,
   );
 });
+
+test("a run gets its run and screenshot links, and the answer says how long they last", () => {
+  const evidence = new Map([
+    [
+      "run-1111",
+      {
+        executedTestCaseUuid: "run-1111",
+        runUrl: "https://cmd.wopee.io/tests?projectId=p&suiteId=s&tab=RUNS",
+        failingStep: { name: "Price shown [TS004]", source: "EXPECTED_ASSERT" },
+        screenshotUrl: "https://api.wopee.io/run-img/run-1111/1.sig.jpg",
+        screenshotCaption: "Price shown [TS004]",
+        screenshotExpiresAt: "2026-12-20T12:00:00.000Z",
+      },
+    ],
+  ]);
+  const out = formatExecutedTestCases(
+    groups(),
+    { suiteUuid: "analysis-suite-1" },
+    evidence,
+  );
+  const [json, note] = out.split("\n\nrunUrl opens");
+  const runs = JSON.parse(json).flatMap(
+    (group: FetchExecutedTestCasesResponse) => group.executedTestCases,
+  );
+
+  assert.equal(
+    runs[0].screenshotUrl,
+    "https://api.wopee.io/run-img/run-1111/1.sig.jpg",
+  );
+  assert.equal(runs[0].failingStep.name, "Price shown [TS004]");
+  assert.equal(runs[0].agentReport, FULL_REPORT);
+  assert.equal("runUrl" in runs[1], false);
+  assert.match(note, /1 hour/);
+});
+
+test("without evidence the answer is the JSON alone, as an api without the query gives it", () => {
+  const out = formatExecutedTestCases(groups(), {
+    suiteUuid: "analysis-suite-1",
+  });
+  const runs = JSON.parse(out)[0].executedTestCases;
+  assert.equal("runUrl" in runs[0], false);
+  assert.equal("screenshotUrl" in runs[0], false);
+});

@@ -91,9 +91,9 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_create_blank_suite` | Creates an empty analysis suite for tests you write or generate yourself | write | seconds |
 | `wopee_dispatch_analysis` | Creates a suite and starts the crawl that explores the app and generates tests. Optional instructions, variables, rerun of an existing analysis | write | **async**, minutes |
 | `wopee_dispatch_agent` | Starts the testing agent on chosen test cases of an analysis. Returns run handles, not results | write | **async**, minutes |
-| `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status and a short report | read | seconds |
-| `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report | read | seconds |
-| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 200) so the agent calls it again. Lets a chat get the verdict without a second prompt | read | up to `timeoutSeconds` |
+| `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status, a short report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
+| `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
+| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 200) so the agent calls it again. Lets a chat get the verdict without a second prompt. The finished answer carries the [run and screenshot links](#run-and-screenshot-links) | read | up to `timeoutSeconds` |
 | `wopee_fetch_artifact` | Reads `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES`, `PLAYWRIGHT_CODE` or `PROJECT_CONTEXT` | read | seconds |
 | `wopee_update_artifact` | Replaces one of those artifacts with content from the agent (whole file, not a patch) | write | seconds |
 | `wopee_generate_artifact` | Generates app context, user stories, test cases or steps with Wopee.io's AI | write | up to 5 min; `async: true` for large `TEST_CASES` |
@@ -111,6 +111,25 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 `wopee_generate_artifact` types: `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES_WITH_TEST_CASES`, `TEST_CASES`, `TEST_CASE_STEPS`, `REUSABLE_TEST_CASES`, `REUSABLE_TEST_CASE_STEPS`. Generate in that order. `USER_STORIES_WITH_TEST_CASES` rebuilds every user story and test case of the suite, and `TEST_CASES` with `mode: CREATE` replaces test cases with their run history; use them on an existing suite only when you mean it.
 
 Parameters and examples for each tool: [Tools reference](https://docs.wopee.io/guides/wopee-mcp/#tools-reference).
+
+### Run and screenshot links
+
+The three results tools add links to each run, so a result can be shown outside Commander: on a ticket, in a pull request or in a chat.
+
+| Field | What it is | Who can open it |
+| --- | --- | --- |
+| `runUrl` | The run in Commander, opened on the failing step when one is known | A member of the project, signed in to Commander |
+| `failingStep` | The step the run failed on (`name`, `source`). Only on a run that did not pass | Not a link |
+| `screenshotUrl` | A JPEG of the failing step, or of the last screen the run reached (a passed run, or a failing step with no screenshot) | Anyone with the link, with no login, until `screenshotExpiresAt` |
+
+- A screenshot link answers for 1 hour by default and then returns 404. Call the tool again for a fresh one.
+- It is a direct file URL with no redirect, so a tracker that copies the file when attaching by URL (Notion, ClickUp) can fetch it. For the others, download the picture and upload the file to the ticket (Jira, Linear, Azure Boards).
+- Do not paste the bare screenshot link into a comment as the evidence: it stops working after the hour. `runUrl` is the link that lasts.
+- A screenshot can show data of the app under test. Post the link only where the run's result belongs.
+- A link shows one run's screenshot and cannot be changed to show another.
+- An instance can shorten the lifetime or turn the screenshot links off (`RUN_EVIDENCE_LINK_TTL_HOURS` on its api); `runUrl` stays.
+- A call returns links for at most 20 runs: the newest finished ones. Pass `executedTestCaseUuid` to `wopee_fetch_executed_test_cases` for one run's.
+- Against an api that does not have the links yet, the tools answer as before, without them.
 
 ## Prompts
 
