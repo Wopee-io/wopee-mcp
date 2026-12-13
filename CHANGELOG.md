@@ -1,3 +1,10 @@
+# [1.46.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.45.1...v1.46.0) (2026-12-13)
+
+
+### Features
+
+  **tools:**run and screenshot links in run results (backlog[#5207](https://github.com/Wopee-io/wopee-mcp/issues/5207)) ([#117](https://github.com/Wopee-io/wopee-mcp/issues/117))([a135f54](https://github.com/Wopee-io/wopee-mcp/commit/a135f54a9d9b41839d4e79755606fb978cfd1062))
+
 ## [1.45.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.45.0...v1.45.1) (2026-12-09)
 
 
