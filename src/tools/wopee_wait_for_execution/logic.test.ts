@@ -99,3 +99,42 @@ test("stops waiting when the client cancels the call", async () => {
   assert.equal(out.kind, "running");
   assert.deepEqual(slept, []);
 });
+
+test("keeps waiting while a run is still queued", async () => {
+  const { deps, slept } = fake([
+    [run("a", "IN_PROGRESS"), run("b", "IN_QUEUE")],
+    [run("a", "FINISHED"), run("b", "IN_QUEUE")],
+    [run("a", "FINISHED"), run("b", "IN_PROGRESS")],
+    [run("a", "FINISHED"), run("b", "FINISHED")],
+  ]);
+  const out = await waitForRuns(
+    { uuids: ["a", "b"], timeoutMs: 60_000, intervalMs: 10_000 },
+    deps,
+  );
+  assert.equal(out.kind, "finished");
+  assert.deepEqual(slept, [10_000, 10_000, 10_000]);
+});
+
+test("says still running when the time is up and a run is still queued", async () => {
+  const { deps } = fake([[run("a", "FINISHED"), run("b", "IN_QUEUE")]]);
+  const out = await waitForRuns(
+    { uuids: ["a", "b"], timeoutMs: 20_000, intervalMs: 10_000 },
+    deps,
+  );
+  assert.equal(out.kind, "running");
+});
+
+test("without uuids, follows queued runs too", async () => {
+  const { deps } = fake([
+    [run("a", "IN_QUEUE"), run("old", "FINISHED")],
+    [run("a", "FINISHED"), run("old", "FINISHED")],
+  ]);
+  const out = await waitForRuns(
+    { timeoutMs: 60_000, intervalMs: 10_000 },
+    deps,
+  );
+  assert.equal(out.kind, "finished");
+  assert.deepEqual(out.kind === "finished" && out.runs.map((r) => r.uuid), [
+    "a",
+  ]);
+});

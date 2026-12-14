@@ -15,10 +15,12 @@ export interface WaitDeps<T extends RunState> {
   cancelled: () => boolean;
 }
 
-const stillRunning = (run: RunState) => run.executionStatus === "IN_PROGRESS";
+/** A run waiting for a free runner has not finished either. */
+export const stillRunning = (run: RunState) =>
+  run.executionStatus === "IN_QUEUE" || run.executionStatus === "IN_PROGRESS";
 
 /**
- * Wait for `uuids`, or, when none are given, for the runs that are in progress at the first read.
+ * Wait for `uuids`, or, when none are given, for the runs that are queued or in progress at the first read.
  * Returns as soon as all of them have finished, when the client cancels, or once `timeoutMs` is
  * spent (never sleeping past it).
  */
@@ -34,7 +36,7 @@ export async function waitForRuns<T extends RunState>(
   let watched = uuids && uuids.length > 0 ? new Set(uuids) : undefined;
   for (;;) {
     const all = await fetchRuns();
-    // Without uuids, follow the runs that were in progress at the first read, so a run that
+    // Without uuids, follow the runs that were queued or in progress at the first read, so a run that
     // finishes in between stays in the answer.
     if (!watched)
       watched = new Set(all.filter(stillRunning).map((run) => run.uuid));
