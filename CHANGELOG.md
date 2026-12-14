@@ -1,3 +1,10 @@
+## [1.46.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.46.0...v1.46.1) (2026-12-14)
+
+
+### Bug Fixes
+
+  **tools:**wait for queued runs too in wopee_wait_for_execution (backlog[#5213](https://github.com/Wopee-io/wopee-mcp/issues/5213)) ([#118](https://github.com/Wopee-io/wopee-mcp/issues/118))([0c91d7d](https://github.com/Wopee-io/wopee-mcp/commit/0c91d7d7e063cac8e2aeffe94f750757d5be8b64))
+
 # [1.46.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.45.1...v1.46.0) (2026-12-13)
 
 
