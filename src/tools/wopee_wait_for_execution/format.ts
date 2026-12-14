@@ -6,7 +6,7 @@ import {
   type RunEvidenceByUuid,
 } from "../shared/runEvidence.js";
 import { parseVerdictIntegrity } from "../shared/verdictIntegrity.js";
-import type { WaitOutcome } from "./logic.js";
+import { stillRunning, type WaitOutcome } from "./logic.js";
 
 type Run = {
   uuid: string;
@@ -25,11 +25,9 @@ export function formatWaitOutcome<T extends Run>(
   evidence: RunEvidenceByUuid = new Map(),
 ): string {
   if (outcome.kind === "none")
-    return `No run to wait for in analysis suite ${suiteUuid}: none of the given runs is in it, or none is in progress. suiteUuid must be the run's analysisSuiteUuid (wopee_dispatch_agent prints it), not the run's own suiteUuid. Read finished runs with wopee_fetch_executed_test_cases.`;
+    return `No run to wait for in analysis suite ${suiteUuid}: none of the given runs is in it, or none is queued or in progress. suiteUuid must be the run's analysisSuiteUuid (wopee_dispatch_agent prints it), not the run's own suiteUuid. Read finished runs with wopee_fetch_executed_test_cases.`;
 
-  const done = outcome.runs.filter(
-    (run) => run.executionStatus !== "IN_PROGRESS",
-  );
+  const done = outcome.runs.filter((run) => !stillRunning(run));
   if (outcome.kind === "running") {
     const lines = outcome.runs.map(
       (run) =>
