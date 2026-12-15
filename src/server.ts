@@ -1,12 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 import { TOOLS } from "./tools/index.js";
-import { PROMPTS } from "./prompts/index.js";
+import { PROMPTS, WRITE_PROMPTS } from "./prompts/index.js";
 import { packageVersion } from "./utils/packageVersion.js";
 import { TOOL_SAFETY } from "./tools/shared/toolSafety.js";
 import { offersTool } from "./tools/shared/toolAvailability.js";
 import { configFor } from "./tools/shared/toolDescription.js";
-import { PromptName } from "./prompts/shared/types.js";
 import { getConfig } from "./utils/getConfig.js";
 import { runWithRequestSignal } from "./utils/requestSignal.js";
 import { safeToolResult } from "./utils/toolOutput.js";
@@ -51,7 +50,7 @@ export function createServer({
   }
 
   for (const { name, config, handler } of PROMPTS) {
-    if (readOnly && name === PromptName.RUN_TEST) continue;
+    if (readOnly && WRITE_PROMPTS.has(name)) continue;
     server.registerPrompt(
       name,
       config as Parameters<typeof server.registerPrompt>[1],

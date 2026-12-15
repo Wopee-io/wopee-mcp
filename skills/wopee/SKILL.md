@@ -5,7 +5,7 @@ description: Test web apps with Wopee.io's AI testing agent through the `wopee` 
 
 # Wopee.io
 
-Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 20 tools named `wopee_*` and 3 prompts. It can also compare screenshots you already have with their baselines (visual testing). Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
+Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 20 tools named `wopee_*` and 4 prompts. It can also compare screenshots you already have with their baselines (visual testing). Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
 
 ## Setup
 
@@ -116,13 +116,14 @@ The table is generated from the server's tool and prompt definitions.
 | `wopee_check_visual` | write | Compare a PNG screenshot from the workspace with its baseline in Wopee.io Commander, in a run opened by wopee_start_visual_run. |
 | `wopee_finish_visual_run` | write | Close a visual run opened by wopee_start_visual_run, once every screenshot is checked. |
 
-### Prompts (3)
+### Prompts (4)
 
 | Prompt | What it does |
 | --- | --- |
 | `fetch-project-summary` | Fetch project summary in pre-formatted markdown tables |
 | `fetch-test-results` | Fetch and display test execution results for analysis suites |
 | `run-test` | Workflow for running a test — discovers existing suites, finds a matching test case, confirms before dispatching. |
+| `test-issue` | Test a ticket from an issue tracker (Jira, Linear, GitHub Issues and others) and post the verdict back on it. |
 
 <!-- generated:tools end -->
 

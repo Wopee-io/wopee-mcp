@@ -133,13 +133,34 @@ The three results tools add links to each run, so a result can be shown outside 
 
 ## Prompts
 
-Three MCP prompts. In Claude Code they appear as slash commands, for example `/mcp__wopee__run-test`.
+Four MCP prompts. In Claude Code they appear as slash commands, for example `/mcp__wopee__run-test`.
 
 | Prompt | What the agent does |
 | --- | --- |
 | `fetch-project-summary` | Lists your suites, user stories and test cases as two tables |
 | `fetch-test-results` | Lists the latest results per suite, with a section for failed reports |
 | `run-test` | Finds the test case that matches your request, asks "Run this test? (yes/no)", starts it and fetches the result. If nothing matches, offers a full analysis or a quick single test |
+| `test-issue` | Tests a ticket from your issue tracker and posts the verdict back on it: one test case per acceptance criterion, then a results comment, the screenshots, a label and a QA status |
+
+### `test-issue`
+
+```text
+/mcp__wopee__test-issue DEMO-42 https://staging.example.com
+```
+
+| Argument | Required | What it is |
+| --- | --- | --- |
+| `issue` | yes | The ticket to test: its URL or its key, for example `DEMO-42` |
+| `baseUrl` | no | Where the app is deployed. The agent checks it against the project's app URL and stops if they differ. Runs open the project's app URL |
+
+- **It needs the tracker's MCP server too.** The prompt names no tracker tool: the agent reads and updates the ticket with whichever tracker tools it has (Jira, Linear, GitHub Issues and others), and tests with the `wopee_*` tools.
+- **The ticket key is in every name.** The ticket becomes one user story named `<KEY> <ticket title>` in the project's analysis, with test cases `<KEY> AC1`, `<KEY> AC2` and so on. The other user stories stay.
+- **A second call is a re-run.** The agent finds the user story whose name starts with the key and runs its test cases again; when the ticket's criteria or test data changed, it brings the test cases in line first. It adds a new comment and swaps the label.
+- **The result on the ticket:** a comment with the count and one row per criterion, the screenshots as `<KEY>-run-<first 8 characters of the run UUID>.jpg`, the label `wopee-passed` or `wopee-failed`, and the status "QA passed" or "QA failed" where the ticket's workflow has it. A run that did not finish or that a verdict gate flagged does not count as passed. The agent does not close the ticket.
+- **Not on a read-only connection**, like `run-test`: the prompt starts runs.
+- **A client that ignores MCP prompts** (GitHub Copilot cloud agent) takes the same steps as a pasted prompt.
+
+The whole recipe, with the pasted prompt: [Issue trackers](https://docs.wopee.io/guides/wopee-mcp/issue-trackers/).
 
 ## Typical workflow
 
