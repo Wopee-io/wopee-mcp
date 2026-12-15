@@ -1,3 +1,24 @@
+# [1.47.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.46.1...v1.47.0) (2026-12-15)
+
+
+### Features
+
+  **prompts:**test-issue prompt for a ticket from any issue tracker (backlog[#5209](https://github.com/Wopee-io/wopee-mcp/issues/5209))([b23662b](https://github.com/Wopee-io/wopee-mcp/commit/b23662bad533487ef832184c50e6859cd428e9f0))
+The server had no prompt that starts from a ticket, so testing one needed
+the long pasted procedure from the docs, and a re-test had no rule for
+finding the ticket's tests again.
+
+test-issue takes the ticket (URL or key) and an optional baseUrl. It tells
+the agent to read the ticket with the tracker's own MCP tools, add it as
+one user story named "<KEY> <ticket title>" with one test case per
+acceptance criterion ("<KEY> AC1", ...) to the project's analysis, run
+them, wait for every verdict, attach the screenshots and post a results
+comment, a label and a QA status. A second call finds the user story by
+the key and runs its test cases again. baseUrl is only checked against
+the project's app URL: runs open the project URL until backlog#5210.
+
+Like run-test, the prompt is not offered on a read-only connection.
+
 ## [1.46.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.46.0...v1.46.1) (2026-12-14)
 
 
