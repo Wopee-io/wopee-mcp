@@ -1,3 +1,21 @@
+# [1.48.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.47.0...v1.48.0) (2026-12-18)
+
+
+### Features
+
+  **tools:**read a visual run and refuse an unknown runId (backlog[#5280](https://github.com/Wopee-io/wopee-mcp/issues/5280))([d438ad8](https://github.com/Wopee-io/wopee-mcp/commit/d438ad854c9ac95968f643fba6b74bacd52d8e41))
+- wopee_start_visual_run looks a runId up in the project before it joins the
+  run. A runId the project does not have is an error and opens no run; before,
+  the api opened a new run and the answer only carried a note.
+- wopee_fetch_visual_run reads a run without closing it: name, branch, status
+  and pass rate. Local server only, like the other visual tools.
+- An api that cannot read a run by id yet keeps the old start behaviour, and
+  the read tool says so.
+- The workspace link check is also tested through a folder junction, which
+  Windows lets a test create without a privilege.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+
 # [1.47.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.46.1...v1.47.0) (2026-12-15)
 
 
