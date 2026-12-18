@@ -19,7 +19,7 @@ const offered = ({
     .map(([name]) => name);
 
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
-const VISUAL = ["wopee_start_visual_run", "wopee_check_visual", "wopee_finish_visual_run"];
+const VISUAL = ["wopee_start_visual_run", "wopee_check_visual", "wopee_fetch_visual_run", "wopee_finish_visual_run"];
 
 // The api lets only a signed-in Commander user use the project chat: with a key it always fails.
 test("with a project API key the chat tools are not offered; every other tool is", () => {
@@ -36,7 +36,7 @@ test("inside the Commander Assistant every tool but the visual ones is offered, 
   );
 });
 
-// They read screenshots from the user's disk, which only a local server can see.
+// A check reads a screenshot from the user's disk, which only a local server can see.
 test("the visual tools are offered over a local connection only", () => {
   for (const name of VISUAL) {
     assert.ok(offered({ insideCommander: false, readOnly: false }).includes(name), name);

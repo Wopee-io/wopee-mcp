@@ -52,6 +52,11 @@ test("the visual tools write inside Wopee.io, and only start is not idempotent",
   );
 });
 
+test("reading a visual run changes nothing, so a read-only connection may call it", () => {
+  assert.equal(TOOL_SAFETY.wopee_fetch_visual_run.writes, false);
+  assert.equal(TOOL_SAFETY.wopee_fetch_visual_run.annotations.readOnlyHint, true);
+});
+
 test("only a call of a writing tool counts as one", () => {
   const call = (name: unknown) => ({ method: "tools/call", params: { name } });
   assert.equal(callsWriteTool(call("wopee_dispatch_agent")), true);

@@ -73,6 +73,17 @@ test("refuses a link inside the workspace that points outside it", async (t) => 
   }
 });
 
+// A junction needs no privilege on Windows, where a file link does; elsewhere it is a plain link.
+test("refuses a file reached through a linked folder that leads outside the workspace", async () => {
+  const { base, workspace, cleanUp } = setUp();
+  try {
+    symlinkSync(base, join(workspace, "out"), "junction");
+    await assert.rejects(readWorkspaceFile("out/secret.png", { folders: [workspace], maxBytes: 1024 }), refused(/only files inside the workspace/));
+  } finally {
+    cleanUp();
+  }
+});
+
 test("refuses a missing file, a folder and a file over the size limit", async () => {
   const { workspace, cleanUp } = setUp();
   try {

@@ -59,13 +59,13 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 
 ## Check screenshots visually
 
-When the user wants a screenshot compared with its baseline (for example one you took with Playwright), use the three visual tools. They need the local server: a remote connection does not offer them.
+When the user wants a screenshot compared with its baseline (for example one you took with Playwright), use the visual tools. They need the local server: a remote connection does not offer them.
 
 1. `wopee_start_visual_run` with a `name` (and `branch`, default `master`). Each call opens a new run; keep its `runId`.
 2. `wopee_check_visual` for each PNG: `runId`, `scenario`, `step` and `imagePath`, a file inside the workspace. The image is uploaded to Wopee.io.
 3. `wopee_finish_visual_run` with the `runId` when every screenshot is checked. It returns counts by status and the run's Commander link.
 
-Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` (no baseline yet) and `unresolved` (differs from the baseline) are neither a pass nor a fail: both wait for a person to approve or reject them in Commander, so give the `url`. A `new` screenshot becomes the baseline only once approved; until then every check of that step stays `new`. After the user reviews in Commander, call `wopee_finish_visual_run` again to count the decisions. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.
+Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` (no baseline yet) and `unresolved` (differs from the baseline) are neither a pass nor a fail: both wait for a person to approve or reject them in Commander, so give the `url`. A `new` screenshot becomes the baseline only once approved; until then every check of that step stays `new`. After the user reviews in Commander, call `wopee_finish_visual_run` again to count the decisions. To read a run without closing it (is it still open, what is its pass rate), call `wopee_fetch_visual_run`; it has no counts by status. `wopee_start_visual_run` refuses a `runId` the project does not have and opens nothing. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.
 
 ## Change tests and settings
 
@@ -92,7 +92,7 @@ The table is generated from the server's tool and prompt definitions.
 
 <!-- generated:tools start (npm run skill) -->
 
-### Tools (19)
+### Tools (20)
 
 | Tool | Access | What it does |
 | --- | --- | --- |
@@ -114,6 +114,7 @@ The table is generated from the server's tool and prompt definitions.
 | `wopee_search_docs` | read | Search the Wopee.io documentation (docs.wopee.io, from its llms-full.txt) and return the best matching sections with their page URL. |
 | `wopee_start_visual_run` | write | Open a visual testing run in Wopee.io Commander, the first of three steps: wopee_start_visual_run, then wopee_check_visual for each screenshot, then wopee_finish_visual_run. |
 | `wopee_check_visual` | write | Compare a PNG screenshot from the workspace with its baseline in Wopee.io Commander, in a run opened by wopee_start_visual_run. |
+| `wopee_fetch_visual_run` | read | Read a visual run without closing it: its name, branch, status (IN_PROGRESS while open, FINISHED once closed) and passRate, the percent of its scenarios that pass, as Wopee.io Commander shows it. |
 | `wopee_finish_visual_run` | write | Close a visual run opened by wopee_start_visual_run, once every screenshot is checked. |
 
 ### Prompts (4)

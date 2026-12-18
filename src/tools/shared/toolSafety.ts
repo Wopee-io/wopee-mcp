@@ -76,6 +76,7 @@ export const TOOL_SAFETY: Record<`${ToolName}`, ToolSafety> = {
   // finished run stays finished. The screenshot goes to Wopee.io like every other write.
   wopee_start_visual_run: writes(),
   wopee_check_visual: writes({ idempotent: true }),
+  wopee_fetch_visual_run: reads(),
   wopee_finish_visual_run: writes({ idempotent: true }),
 };
 

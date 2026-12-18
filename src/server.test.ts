@@ -11,7 +11,7 @@ import { SERVER_ICONS } from "./brand.ts";
 
 const SERVER = fileURLToPath(new URL("../build/index.js", import.meta.url));
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
-const VISUAL = ["wopee_start_visual_run", "wopee_check_visual", "wopee_finish_visual_run"];
+const VISUAL = ["wopee_start_visual_run", "wopee_check_visual", "wopee_fetch_visual_run", "wopee_finish_visual_run"];
 
 type Started = { serverInfo: Record<string, unknown>; tools: string[] };
 

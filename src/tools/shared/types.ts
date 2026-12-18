@@ -26,6 +26,7 @@ export enum ToolName {
 
   WOPEE_START_VISUAL_RUN = "wopee_start_visual_run",
   WOPEE_CHECK_VISUAL = "wopee_check_visual",
+  WOPEE_FETCH_VISUAL_RUN = "wopee_fetch_visual_run",
   WOPEE_FINISH_VISUAL_RUN = "wopee_finish_visual_run",
 }
 

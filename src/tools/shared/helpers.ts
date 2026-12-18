@@ -99,6 +99,12 @@ export function _describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** A tool result of one text; `isError` marks an answer the agent must not read as success. */
+export const textResult = (text: string, isError = false) => ({
+  content: [{ type: "text" as const, text }],
+  ...(isError ? { isError } : {}),
+});
+
 export function _parseError(error: unknown) {
   // No credentials: an isError result that tells the agent how to connect. A refused file says why.
   if (error instanceof NotConnectedError || error instanceof WorkspaceFileError) {

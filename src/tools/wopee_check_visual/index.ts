@@ -6,7 +6,7 @@ import {
   readWorkspaceFile,
   WorkspaceFileError,
 } from "../../utils/workspaceFile.js";
-import { _parseError } from "../shared/helpers.js";
+import { _parseError, textResult } from "../shared/helpers.js";
 import {
   CreateIntegrationScenario,
   CreateIntegrationStep,
@@ -33,11 +33,6 @@ const MAX_HTML_BYTES = 10 * 1024 * 1024;
 const retriesCheck = (error: RequestError) =>
   error.code === "RATE_LIMITED" ||
   (error.code === "NETWORK_ERROR" && !error.timedOut);
-
-const textResult = (text: string, isError = false) => ({
-  content: [{ type: "text" as const, text }],
-  ...(isError ? { isError } : {}),
-});
 
 const readBytes = async (path: string, maxBytes: number) =>
   (await readWorkspaceFile(path, { folders: workspaceFolders(), maxBytes }))
