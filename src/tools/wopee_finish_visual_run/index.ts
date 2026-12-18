@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { requestClient, RequestError } from "../../utils/requestClient.js";
 import { withRetry } from "../../utils/withRetry.js";
-import { _parseError } from "../shared/helpers.js";
+import { _parseError, textResult } from "../shared/helpers.js";
 import {
   StopIntegrationSuite,
   StopIntegrationSuiteWithoutCounts,
@@ -26,11 +26,6 @@ type WopeeFinishVisualRunInput = z.infer<
 >;
 
 type StopResult = { stopIntegrationSuite: StoppedRun | null };
-
-const textResult = (text: string, isError = false) => ({
-  content: [{ type: "text" as const, text }],
-  ...(isError ? { isError } : {}),
-});
 
 const stop = (query: string, suiteUuid: string) =>
   withRetry(() => requestClient<StopResult>(query, { suiteUuid }));

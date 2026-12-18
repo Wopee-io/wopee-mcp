@@ -459,3 +459,18 @@ export const StopIntegrationSuite = stopIntegrationSuite(`
 
 /** For an api released before the stop answered with the run's link and counts. */
 export const StopIntegrationSuiteWithoutCounts = stopIntegrationSuite("");
+
+/** One run by uuid, without closing it. Null when the project has no such run. */
+export const FetchIntegrationSuite = `
+  query FetchIntegrationSuite($projectUuid: ID!, $suiteUuid: ID!) {
+    fetchIntegrationSuite(projectUuid: $projectUuid, suiteUuid: $suiteUuid) {
+      uuid
+      name
+      branchName
+      suiteRunningStatus
+      passRate
+      createdAt
+      updatedAt
+    }
+  }
+`;

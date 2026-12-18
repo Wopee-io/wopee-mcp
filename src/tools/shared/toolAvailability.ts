@@ -12,12 +12,14 @@ export const COMMANDER_ONLY_TOOLS: ReadonlySet<string> = new Set<`${ToolName}`>(
 ]);
 
 /**
- * Tools that read files from the user's machine. The hosted server cannot see that disk, and the
- * Assistant's server runs inside Commander, where the files it could reach are not the user's.
+ * The visual run tools. A check reads a file from the user's machine: the hosted server cannot
+ * see that disk, and the Assistant's server runs inside Commander, where the files it could reach
+ * are not the user's. The tools around the check are of no use without it.
  */
 export const LOCAL_ONLY_TOOLS: ReadonlySet<string> = new Set<`${ToolName}`>([
   "wopee_start_visual_run",
   "wopee_check_visual",
+  "wopee_fetch_visual_run",
   "wopee_finish_visual_run",
 ]);
 

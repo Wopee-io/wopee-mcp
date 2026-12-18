@@ -72,7 +72,7 @@ The files are read on every call, so a tool works as soon as `.env` is in place,
 
 ### Verify the connection
 
-Your client should list the `wopee` server with **18 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
+Your client should list the `wopee` server with **20 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
 
 ```
 How many tests do I have in Wopee.io, and which ones have never run?
@@ -104,8 +104,9 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_send_chat_message` | Posts to the project chat. Offered only inside the Commander Assistant, never with a project API key or over the remote server | write | seconds |
 | `wopee_read_chat_history` | Reads the project chat. Offered only inside the Commander Assistant, never with a project API key or over the remote server | read | seconds |
 | `wopee_search_docs` | Searches the Wopee.io docs (docs.wopee.io) and returns the best matching sections with their page URL. Needs no API key or project; cached for an hour | read | seconds |
-| `wopee_start_visual_run` | Opens a new visual run on a branch (default `master`) and returns its `runId`, or joins an existing run. Local server only | write | seconds |
+| `wopee_start_visual_run` | Opens a new visual run on a branch (default `master`) and returns its `runId`, or joins an existing run; a `runId` the project does not have is an error. Local server only | write | seconds |
 | `wopee_check_visual` | Uploads a PNG from the workspace and compares it with its baseline: status, diff percentage, checkpoint and Commander link. Local server only | write | seconds, up to 3 min |
+| `wopee_fetch_visual_run` | Reads a visual run without closing it: name, branch, status and pass rate. Local server only | read | seconds |
 | `wopee_finish_visual_run` | Closes the run and returns its steps and scenarios counted by status, with the run's Commander link. Local server only | write | seconds |
 
 `wopee_generate_artifact` types: `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES_WITH_TEST_CASES`, `TEST_CASES`, `TEST_CASE_STEPS`, `REUSABLE_TEST_CASES`, `REUSABLE_TEST_CASE_STEPS`. Generate in that order. `USER_STORIES_WITH_TEST_CASES` rebuilds every user story and test case of the suite, and `TEST_CASES` with `mode: CREATE` replaces test cases with their run history; use them on an existing suite only when you mean it.
@@ -176,7 +177,7 @@ The visual tools compare screenshots your agent already has, for example from Pl
 
 > Take screenshots of the checkout pages with Playwright and check them visually with Wopee.io.
 
-The agent calls `wopee_start_visual_run`, then `wopee_check_visual` for each screenshot, then `wopee_finish_visual_run`. `new` means there is no baseline yet, and `unresolved` means the screenshot differs from it; neither is a pass or a fail. Both wait for someone to approve or reject them in Commander: an approved `new` screenshot becomes the baseline, and the next check compares with it. Calling `wopee_finish_visual_run` again later counts those decisions. Screenshots taken on your machine rarely match baselines taken in CI, so keep local and CI baselines apart (for example on their own branch).
+The agent calls `wopee_start_visual_run`, then `wopee_check_visual` for each screenshot, then `wopee_finish_visual_run`. `new` means there is no baseline yet, and `unresolved` means the screenshot differs from it; neither is a pass or a fail. Both wait for someone to approve or reject them in Commander: an approved `new` screenshot becomes the baseline, and the next check compares with it. Calling `wopee_finish_visual_run` again later counts those decisions. To see whether a run is still open, or its pass rate, without closing it, the agent calls `wopee_fetch_visual_run`. Screenshots taken on your machine rarely match baselines taken in CI, so keep local and CI baselines apart (for example on their own branch).
 
 Good to know:
 

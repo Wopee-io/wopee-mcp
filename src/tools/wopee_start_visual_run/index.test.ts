@@ -10,13 +10,30 @@ type Call = { query: string; variables: Record<string, any> };
 let calls: Call[];
 const realFetch = globalThis.fetch;
 
-/** The api as it behaves: a suiteUuid it knows returns that run, anything else opens a new one. */
-function fakeApi({ known = [] as string[] } = {}) {
+const MISSING_RUN_QUERY = {
+  errors: [
+    {
+      message: 'Cannot query field "fetchIntegrationSuite" on type "Query".',
+      extensions: { code: "GRAPHQL_VALIDATION_FAILED" },
+    },
+  ],
+};
+
+/**
+ * The api as it behaves: a suiteUuid it knows returns that run, anything else opens a new one.
+ * `readsRuns: false` is an api released before a run could be read by its id.
+ */
+function fakeApi({ known = [] as string[], readsRuns = true } = {}) {
   let created = 0;
   globalThis.fetch = (async (_url: string, init: { body: string }) => {
     const call = JSON.parse(init.body) as Call;
     calls.push(call);
     const { name, suiteUuid, suiteIntegrationConfig } = call.variables;
+    if (call.query.includes("fetchIntegrationSuite(")) {
+      if (!readsRuns) return new Response(JSON.stringify(MISSING_RUN_QUERY), { status: 400 });
+      const run = known.includes(suiteUuid) ? { uuid: suiteUuid, name: "Nightly 2026-12-01 02:00 ab12" } : null;
+      return new Response(JSON.stringify({ data: { fetchIntegrationSuite: run } }), { status: 200 });
+    }
     const joined = suiteUuid && known.includes(suiteUuid);
     const run = {
       uuid: joined ? suiteUuid : `new-run-${++created}`,
@@ -76,15 +93,47 @@ test("a start with a runId joins that run and returns the same id", async () => 
 
   const { answer } = await start({ name: "Checkout", runId: "ci-run" });
 
-  assert.equal(calls[0].variables.suiteUuid, "ci-run");
+  // The run is looked up in this project first, then joined.
+  assert.deepEqual(calls[0].variables, { projectUuid: "p-1", suiteUuid: "ci-run" });
+  assert.equal(calls[1].variables.suiteUuid, "ci-run");
   assert.equal(answer.runId, "ci-run");
   assert.equal(answer.joined, true);
   assert.equal(answer.branch, "main");
   assert.equal(answer.note, undefined);
 });
 
-test("a runId the project does not have says a new run was opened instead", async () => {
+test("a runId the project does not have is refused, and no run is opened", async () => {
   fakeApi();
+
+  const result = await wopeeStartVisualRun.handler({ name: "Checkout", runId: "gone" } as never);
+
+  assert.equal(result.isError, true);
+  assert.match(result.content[0].text, /This project has no run gone\./);
+  assert.match(result.content[0].text, /No run was opened/);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /fetchIntegrationSuite/);
+});
+
+test("a start without a runId looks nothing up", async () => {
+  fakeApi();
+
+  await start({ name: "Checkout" });
+
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].query, /createIntegrationSuite/);
+});
+
+test("on an api that cannot read a run, a known runId is still joined", async () => {
+  fakeApi({ known: ["ci-run"], readsRuns: false });
+
+  const { answer } = await start({ name: "Checkout", runId: "ci-run" });
+
+  assert.equal(answer.runId, "ci-run");
+  assert.equal(answer.joined, true);
+});
+
+test("on an api that cannot read a run, an unknown runId says a new run was opened instead", async () => {
+  fakeApi({ readsRuns: false });
 
   const { answer } = await start({ name: "Checkout", runId: "gone" });
 

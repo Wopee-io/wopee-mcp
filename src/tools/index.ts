@@ -18,6 +18,7 @@ import { wopeeSearchDocs } from "./wopee_search_docs/index.js";
 import { wopeeSetupCheck } from "./wopee_setup_check/index.js";
 import { wopeeStartVisualRun } from "./wopee_start_visual_run/index.js";
 import { wopeeCheckVisual } from "./wopee_check_visual/index.js";
+import { wopeeFetchVisualRun } from "./wopee_fetch_visual_run/index.js";
 import { wopeeFinishVisualRun } from "./wopee_finish_visual_run/index.js";
 
 export const TOOLS = [
@@ -46,5 +47,6 @@ export const TOOLS = [
 
   wopeeStartVisualRun,
   wopeeCheckVisual,
+  wopeeFetchVisualRun,
   wopeeFinishVisualRun,
 ];
