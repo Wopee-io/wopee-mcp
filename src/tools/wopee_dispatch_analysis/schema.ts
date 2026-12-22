@@ -20,6 +20,7 @@ export const DispatchAnalysisInputSchema = z.object({
   projectUuid: z.string().min(1, "Project UUID is required"),
   suiteAnalysisConfig: SuiteAnalysisConfigSchema,
   rerun: RerunOptionsSchema.nullable().default(null),
+  interactive: z.boolean(),
 });
 
 const WopeeRerunOptionsSchema = z.object({

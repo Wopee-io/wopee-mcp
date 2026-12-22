@@ -42,3 +42,7 @@ test("a starting URL without http(s) is refused", async () => {
   assert.equal(accepts("https://preview.example.com/login"), true);
   assert.equal(accepts("preview.example.com"), false);
 });
+
+test("the crawl is interactive, which makes a Free user's first analysis the free one", async () => {
+  assert.equal((await sentInput({})).interactive, true);
+});

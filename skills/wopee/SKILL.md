@@ -56,7 +56,8 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 - `startingUrl`: the app to analyze. Leave it out to use the app URL in the project settings (`wopee_setup_check` shows it).
 - `cookiesPreference`: `ACCEPT_ALL`, `DECLINE_ALL` or `IGNORE`. Anything else goes in `additionalInstructions` and `additionalVariables`.
 - The app needs a login: ask the user to set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). Never ask for a password in the chat.
-- No public URL? Offer a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`.
+- No public URL? Offer a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. Say that it uses the free first analysis too.
+- On the free plan the user's first analysis uses no steps, and neither do the up to 4 test cases Wopee.io runs by itself after a successful crawl. Later analyses and their runs do.
 - Ask before you start it: it uses steps of the user's plan, and the free plan has 50.
 - It returns at once. Poll `wopee_fetch_analysis_suites` every 30-60 seconds; an analysis takes 5-10 minutes or more. Do not dispatch it again while it runs.
 - To build tests from the user's own spec instead, create a suite with `wopee_create_blank_suite`, then `wopee_generate_artifact` (`APP_CONTEXT` first, then `USER_STORIES_WITH_TEST_CASES`) or `wopee_update_artifact` with your own content.

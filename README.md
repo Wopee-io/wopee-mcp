@@ -179,7 +179,10 @@ Name the app in your request:
 
 - **Inputs:** `startingUrl` (default: the app URL of the project) and `cookiesPreference` (`ACCEPT_ALL`, `DECLINE_ALL`, `IGNORE`).
 - **Login:** set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). The password then stays out of the chat.
-- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`.
+- **Free plan:** your first analysis and the tests it runs by itself use no steps.
+- **After the crawl** Wopee.io runs up to 4 of the new test cases by itself. Except in the free first analysis, they use steps.
+- **A CAPTCHA, a verification code or an unknown login** pauses the crawl for up to 60 minutes, until someone gets past it in Commander.
+- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. A demo analysis uses the free first one too.
 
 ### Visual checks
 
