@@ -1,3 +1,17 @@
+# [1.50.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.49.0...v1.50.0) (2026-12-22)
+
+
+### Features
+
+  **tools:**wait up to 20 minutes for runs, with progress notifications (backlog[#5052](https://github.com/Wopee-io/wopee-mcp/issues/5052))([e4c43ca](https://github.com/Wopee-io/wopee-mcp/commit/e4c43cab719cdd9f001508beee7e7c6b3c08814b))
+wopee_wait_for_execution returned after 200 s at most and said nothing while
+it waited.
+
+- It can wait up to 1200 s. The remote server still answers within 200 s.
+- It sends MCP progress notifications to clients that ask for them.
+- The timeout description tells an agent that cannot keep calling to ask for
+  a longer wait.
+
 # [1.49.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.48.0...v1.49.0) (2026-12-22)
 
 
