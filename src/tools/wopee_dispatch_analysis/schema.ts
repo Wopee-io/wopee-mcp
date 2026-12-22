@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   SuiteAnalysisConfigSchema,
   AdditionalVariableSchema,
+  CookiesPreference,
 } from "../shared/schemas.js";
 
 enum RerunMode {
@@ -38,6 +39,19 @@ const WopeeRerunOptionsSchema = z.object({
 });
 
 export const WopeeDispatchAnalysisInputSchema = z.object({
+  startingUrl: z
+    .string()
+    .regex(/^https?:\/\/\S+$/i, "Must be a full URL starting with http:// or https://")
+    .nullish()
+    .describe(
+      "Full URL the crawl starts from, e.g. a preview or staging deployment. Default: the app URL in the project settings. It must be reachable from the internet: localhost and private addresses are not.",
+    ),
+  cookiesPreference: z
+    .enum(CookiesPreference)
+    .nullish()
+    .describe(
+      "What to do with a cookie consent banner: ACCEPT_ALL, DECLINE_ALL or IGNORE. Default: the agent decides.",
+    ),
   additionalInstructions: z
     .string()
     .nullish()

@@ -51,8 +51,12 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 
 ## No tests yet
 
-`wopee_dispatch_analysis` creates an analysis suite and starts a crawl that explores the app from the starting URL in the project settings and generates user stories and test cases. It cannot take a URL, login or cookie settings; pass extra instructions in `additionalInstructions` and values such as test credentials as `additionalVariables`.
+`wopee_dispatch_analysis` creates an analysis suite and starts a crawl that explores the app and generates user stories and test cases.
 
+- `startingUrl`: the app to analyze. Leave it out to use the app URL in the project settings (`wopee_setup_check` shows it).
+- `cookiesPreference`: `ACCEPT_ALL`, `DECLINE_ALL` or `IGNORE`. Anything else goes in `additionalInstructions` and `additionalVariables`.
+- The app needs a login: ask the user to set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). Never ask for a password in the chat.
+- No public URL? Offer a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`.
 - Ask before you start it: it uses steps of the user's plan, and the free plan has 50.
 - It returns at once. Poll `wopee_fetch_analysis_suites` every 30-60 seconds; an analysis takes 5-10 minutes or more. Do not dispatch it again while it runs.
 - To build tests from the user's own spec instead, create a suite with `wopee_create_blank_suite`, then `wopee_generate_artifact` (`APP_CONTEXT` first, then `USER_STORIES_WITH_TEST_CASES`) or `wopee_update_artifact` with your own content.
