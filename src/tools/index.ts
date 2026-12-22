@@ -9,6 +9,7 @@ import { wopeeFetchExecutedTestCases } from "./wopee_fetch_executed_test_cases/i
 import { wopeeFetchRecentExecutions } from "./wopee_fetch_recent_executions/index.js";
 import { wopeeFetchTestInventory } from "./wopee_fetch_test_inventory/index.js";
 import { wopeeWaitForExecution } from "./wopee_wait_for_execution/index.js";
+import { wopeeWaitForAnalysis } from "./wopee_wait_for_analysis/index.js";
 import { wopeeSendChatMessage } from "./wopee_send_chat_message/index.js";
 import { wopeeReadChatHistory } from "./wopee_read_chat_history/index.js";
 import { wopeeCreateGithubIssue } from "./wopee_create_github_issue/index.js";
@@ -28,6 +29,7 @@ export const TOOLS = [
   wopeeFetchRecentExecutions,
   wopeeFetchTestInventory,
   wopeeWaitForExecution,
+  wopeeWaitForAnalysis,
   wopeeFetchVariables,
   wopeeUpdateVariables,
   wopeeSetupCheck,

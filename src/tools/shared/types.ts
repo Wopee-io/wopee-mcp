@@ -5,6 +5,7 @@ export enum ToolName {
   WOPEE_FETCH_RECENT_EXECUTIONS = "wopee_fetch_recent_executions",
   WOPEE_FETCH_TEST_INVENTORY = "wopee_fetch_test_inventory",
   WOPEE_WAIT_FOR_EXECUTION = "wopee_wait_for_execution",
+  WOPEE_WAIT_FOR_ANALYSIS = "wopee_wait_for_analysis",
 
   WOPEE_DISPATCH_ANALYSIS = "wopee_dispatch_analysis",
   WOPEE_DISPATCH_AGENT = "wopee_dispatch_agent",
