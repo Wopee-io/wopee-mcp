@@ -57,8 +57,7 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 - `cookiesPreference`: `ACCEPT_ALL`, `DECLINE_ALL` or `IGNORE`. Anything else goes in `additionalInstructions` and `additionalVariables`.
 - The app needs a login: ask the user to set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). Never ask for a password in the chat.
 - No public URL? Offer a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. Say that it uses the free first analysis too.
-- On the free plan the user's first analysis uses no steps, and neither do the up to 4 test cases Wopee.io runs by itself after a successful crawl. Later analyses and their runs do.
-- Ask before you start it: it uses steps of the user's plan, and the free plan has 50.
+- Ask before you start it: it uses steps of the user's plan, and the free plan has 50. On the free plan the first analysis of the account uses none.
 - It returns at once. Call `wopee_wait_for_analysis` with its suite UUID, and again while it answers "still running"; an analysis takes 5-10 minutes or more. If your client has no short tool-call limit, pass `timeoutSeconds: 900`. Do not dispatch it again while it runs.
 - `PAUSED` means the crawl waits for a person at a login, a code or a CAPTCHA: give the user the Commander link right away.
 - When the answer lists runs that Wopee.io started by itself, get their verdicts with `wopee_wait_for_execution` and those run UUIDs.

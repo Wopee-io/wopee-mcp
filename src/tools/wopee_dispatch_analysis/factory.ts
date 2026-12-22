@@ -22,7 +22,5 @@ export const createDispatchAnalysisInput = (
         : null,
     },
     rerun: input.rerun ?? null,
-    // As Commander starts it: only an interactive crawl can be the free first one.
-    interactive: true,
   };
 };
