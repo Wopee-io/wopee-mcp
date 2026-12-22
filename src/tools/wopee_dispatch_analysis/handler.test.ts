@@ -31,6 +31,12 @@ test("a dispatch sends the starting URL and the cookie choice", async () => {
   assert.equal(suiteAnalysisConfig.cookiesPreference, "DECLINE_ALL");
 });
 
+test("a test login is sent with the analysis", async () => {
+  const { suiteAnalysisConfig } = await sentInput({ username: "tester", password: "secret-1" });
+  assert.equal(suiteAnalysisConfig.username, "tester");
+  assert.equal(suiteAnalysisConfig.password, "secret-1");
+});
+
 test("inputs left out are null, so the project's or the suite's values apply", async () => {
   const { suiteAnalysisConfig } = await sentInput({});
   assert.deepEqual(new Set(Object.values(suiteAnalysisConfig)), new Set([null]));

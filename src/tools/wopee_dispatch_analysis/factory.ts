@@ -13,8 +13,8 @@ export const createDispatchAnalysisInput = (
     projectUuid: WOPEE_PROJECT_UUID,
     suiteAnalysisConfig: {
       startingUrl: input.startingUrl ?? null,
-      username: null,
-      password: null,
+      username: input.username ?? null,
+      password: input.password ?? null,
       cookiesPreference: input.cookiesPreference ?? null,
       additionalInstructions: input.additionalInstructions ?? null,
       additionalVariables: input.additionalVariables?.length
