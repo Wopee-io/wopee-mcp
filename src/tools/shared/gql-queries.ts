@@ -224,6 +224,23 @@ export const FetchExecutedTestCases = `
   }
 `;
 
+// The crawl of an analysis is a run row too, and the only place that says it waits for a person.
+export const FetchAnalysisRuns = `
+  query FetchAnalysisRuns($input: FetchExecutedTestCasesInput!) {
+    fetchExecutedTestCases(input: $input) {
+      executedTestCases {
+        uuid
+        userStoryId
+        testCaseId
+        executionStatus
+        controlState
+        createdAt
+        updatedAt
+      }
+    }
+  }
+`;
+
 export const CreateBlankAnalysisSuite = `
   mutation CreateBlankAnalysisSuite($projectUuid: ID!) {
     createBlankAnalysisSuite(projectUuid: $projectUuid) {

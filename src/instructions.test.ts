@@ -7,6 +7,7 @@ test("instructions tell a chat how to get a run's verdict", () => {
   const text = serverInstructions();
   assert.match(text, /wopee_dispatch_agent only starts them/);
   assert.match(text, /wopee_wait_for_execution/);
+  assert.match(text, /wopee_wait_for_analysis/);
   assert.doesNotMatch(text, /read-only/);
 });
 
