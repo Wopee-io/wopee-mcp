@@ -81,3 +81,28 @@ export const WopeeCheckVisualInputSchema = z.object({
 });
 
 export type WopeeCheckVisualInput = z.infer<typeof WopeeCheckVisualInputSchema>;
+
+/** Over a remote connection the server cannot read the files, so the check names an upload. */
+export const WopeeCheckVisualRemoteInputSchema = WopeeCheckVisualInputSchema.omit({
+  imagePath: true,
+  htmlPath: true,
+}).extend({
+  index: z
+    .number()
+    .int()
+    .min(1)
+    .max(999)
+    .describe(
+      "The index the PNG was uploaded to in this run: 3 for <url>/3.png. Upload the file before this call, with the command wopee_start_visual_run returned. A new upload to the same index replaces the file.",
+    ),
+  withHtml: z
+    .boolean()
+    .optional()
+    .describe(
+      "Also keep the page's HTML, uploaded to the same index as <url>/<index>.html (WOPEE_COLLECT_PAGE_CONTENT). Default false.",
+    ),
+});
+
+export type WopeeCheckVisualRemoteInput = z.infer<
+  typeof WopeeCheckVisualRemoteInputSchema
+>;

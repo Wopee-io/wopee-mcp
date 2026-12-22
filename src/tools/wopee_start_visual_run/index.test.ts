@@ -79,6 +79,16 @@ test("two starts with the same name open two runs, under unique names on master"
   assert.equal(first.answer.branch, "master");
 });
 
+// The local server reads the files itself, and an older api does not know the field.
+test("a local start neither asks for an upload window nor offers one", async () => {
+  fakeApi();
+
+  const { answer } = await start({ name: "Checkout" });
+
+  assert.equal(calls[0].query.includes("uploadWindow"), false);
+  assert.equal("upload" in answer, false);
+});
+
 test("a start on a branch opens the run on that branch", async () => {
   fakeApi();
 

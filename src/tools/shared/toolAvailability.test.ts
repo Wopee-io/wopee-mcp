@@ -2,20 +2,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { COMMANDER_ONLY_TOOLS, LOCAL_ONLY_TOOLS, offersTool } from "./toolAvailability.ts";
+import { COMMANDER_ONLY_TOOLS, offersTool, OUTSIDE_COMMANDER_TOOLS } from "./toolAvailability.ts";
 import { TOOL_SAFETY } from "./toolSafety.ts";
 
-const offered = ({
-  insideCommander,
-  readOnly,
-  remote = false,
-}: {
-  insideCommander: boolean;
-  readOnly: boolean;
-  remote?: boolean;
-}) =>
+const offered = (connection: { insideCommander: boolean; readOnly: boolean }) =>
   Object.entries(TOOL_SAFETY)
-    .filter(([name, safety]) => offersTool(name, safety, { insideCommander, readOnly, remote }))
+    .filter(([name, safety]) => offersTool(name, safety, connection))
     .map(([name]) => name);
 
 const CHAT = ["wopee_send_chat_message", "wopee_read_chat_history"];
@@ -36,22 +28,11 @@ test("inside the Commander Assistant every tool but the visual ones is offered, 
   );
 });
 
-// A check reads a screenshot from the user's disk, which only a local server can see.
-test("the visual tools are offered over a local connection only", () => {
-  for (const name of VISUAL) {
-    assert.ok(offered({ insideCommander: false, readOnly: false }).includes(name), name);
-    assert.equal(offered({ insideCommander: false, readOnly: false, remote: true }).includes(name), false, name);
-    assert.equal(offered({ insideCommander: true, readOnly: false }).includes(name), false, name);
-  }
-});
-
-test("a remote connection gets every other tool it would get locally", () => {
-  for (const readOnly of [true, false]) {
-    assert.deepEqual(
-      offered({ insideCommander: false, readOnly, remote: true }),
-      offered({ insideCommander: false, readOnly }).filter((name) => !VISUAL.includes(name)),
-    );
-  }
+test("a read-only connection can read a visual run, and not open, fill or close one", () => {
+  assert.deepEqual(
+    offered({ insideCommander: false, readOnly: true }).filter((name) => VISUAL.includes(name)),
+    ["wopee_fetch_visual_run"],
+  );
 });
 
 test("a read-only connection gets no tool that writes, inside Commander or not", () => {
@@ -63,8 +44,8 @@ test("a read-only connection gets no tool that writes, inside Commander or not",
   assert.equal(offered({ insideCommander: true, readOnly: true }).includes("wopee_read_chat_history"), true);
 });
 
-test("the Commander-only and local-only tools are tools the server has", () => {
-  for (const name of [...COMMANDER_ONLY_TOOLS, ...LOCAL_ONLY_TOOLS]) {
+test("the tools offered only inside or only outside Commander are tools the server has", () => {
+  for (const name of [...COMMANDER_ONLY_TOOLS, ...OUTSIDE_COMMANDER_TOOLS]) {
     assert.ok(Object.hasOwn(TOOL_SAFETY, name), name);
   }
 });
