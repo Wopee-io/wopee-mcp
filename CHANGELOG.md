@@ -1,3 +1,15 @@
+# [1.49.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.48.0...v1.49.0) (2026-12-22)
+
+
+### Features
+
+  **tools:**visual checks over a remote connection (backlog[#5280](https://github.com/Wopee-io/wopee-mcp/issues/5280))([077b271](https://github.com/Wopee-io/wopee-mcp/commit/077b271fdb9027d32c0aa6085ab445e1253e559f))
+The remote server cannot read the agent's files, so starting a visual run
+returns a command that uploads screenshots to the run, and a check takes
+the upload's index instead of a file path. The local server is unchanged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
 # [1.48.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.47.0...v1.48.0) (2026-12-18)
 
 
