@@ -89,7 +89,7 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_fetch_test_inventory` | Counts tests per analysis with the latest status of each, including never-run ones (`NOT_RUN`) | read | seconds |
 | `wopee_fetch_analysis_suites` | Lists analysis suites with their UUIDs, identifiers (`A001`) and status | read | seconds |
 | `wopee_create_blank_suite` | Creates an empty analysis suite for tests you write or generate yourself | write | seconds |
-| `wopee_dispatch_analysis` | Creates a suite and starts the crawl that explores the app and generates tests. Optional instructions, variables, rerun of an existing analysis | write | **async**, minutes |
+| `wopee_dispatch_analysis` | Creates a suite and starts the crawl that explores the app and generates tests. Optional [start URL and cookie choice](#analyze-your-app-from-the-agent), instructions, variables, rerun of an existing analysis | write | **async**, minutes |
 | `wopee_dispatch_agent` | Starts the testing agent on chosen test cases of an analysis. Returns run handles, not results | write | **async**, minutes |
 | `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status, a short report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
 | `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
@@ -171,6 +171,16 @@ The whole recipe, with the pasted prompt: [Issue trackers](https://docs.wopee.io
 3. **Run tests:** `wopee_dispatch_agent` with the analysis suite UUID, analysis identifier and test cases. It returns at once with run handles, not the verdict.
 4. **Read the verdict:** `wopee_wait_for_execution` with the run handles waits until the runs finish and returns the verdicts; call it again while it answers "still running". Clients that cannot wait poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s instead.
 5. **Report failures:** `wopee_create_github_issue` with the failed run's `executedTestCaseUuid` files it with the failing step, screenshot and a link to the run.
+
+### Analyze your app from the agent
+
+Name the app in your request:
+
+> Analyze https://staging.example.com with Wopee.io and decline the cookies.
+
+- **Inputs:** `startingUrl` (default: the app URL of the project) and `cookiesPreference` (`ACCEPT_ALL`, `DECLINE_ALL`, `IGNORE`).
+- **Login:** set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). The password then stays out of the chat.
+- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`.
 
 ### Visual checks
 
