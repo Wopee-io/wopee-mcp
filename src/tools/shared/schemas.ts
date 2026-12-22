@@ -5,7 +5,7 @@ import {
   TestCaseGenerationMode,
 } from "./types.js";
 
-enum CookiesPreference {
+export enum CookiesPreference {
   ACCEPT_ALL = "ACCEPT_ALL",
   DECLINE_ALL = "DECLINE_ALL",
   IGNORE = "IGNORE",

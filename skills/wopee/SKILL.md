@@ -5,7 +5,7 @@ description: Test web apps with Wopee.io's AI testing agent through the `wopee` 
 
 # Wopee.io
 
-Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 20 tools named `wopee_*` and 4 prompts. It can also compare screenshots you already have with their baselines (visual testing). Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
+Wopee.io tests web apps with an AI testing agent that runs in the cloud: it explores the app, writes user stories and test cases, runs them in a real browser and gives a verdict. You drive it through the `wopee` MCP server: 21 tools named `wopee_*` and 4 prompts. It can also compare screenshots you already have with their baselines (visual testing). Everything happens in one Wopee.io project, the one set by `WOPEE_PROJECT_UUID`; only `wopee_search_docs` needs no project.
 
 ## Setup
 
@@ -51,10 +51,17 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 
 ## No tests yet
 
-`wopee_dispatch_analysis` creates an analysis suite and starts a crawl that explores the app from the starting URL in the project settings and generates user stories and test cases. It cannot take a URL, login or cookie settings; pass extra instructions in `additionalInstructions` and values such as test credentials as `additionalVariables`.
+`wopee_dispatch_analysis` creates an analysis suite and starts a crawl that explores the app and generates user stories and test cases.
 
-- Ask before you start it: it uses steps of the user's plan, and the free plan has 50.
-- It returns at once. Poll `wopee_fetch_analysis_suites` every 30-60 seconds; an analysis takes 5-10 minutes or more. Do not dispatch it again while it runs.
+- `startingUrl`: the app to analyze. Leave it out to use the app URL in the project settings (`wopee_setup_check` shows it).
+- `username` / `password`: a test account, when the app needs a login. Never ask for a real person's account. If the user does not want a password in the chat, ask them to set `TESTING_USERNAME` and `TESTING_PASSWORD` as project variables in Commander, and leave both inputs out.
+- `cookiesPreference`: `ACCEPT_ALL`, `DECLINE_ALL` or `IGNORE`. Anything else goes in `additionalInstructions` and `additionalVariables`.
+- No public URL? Offer a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. Say that it uses the free first analysis too.
+
+- Ask before you start it. On the free plan the user's first analysis and the tests it runs by itself use no steps; later ones count toward the 50.
+- It returns at once. Call `wopee_wait_for_analysis` with its suite UUID, and again while it answers "still running"; an analysis takes 5-10 minutes or more. If your client has no short tool-call limit, pass `timeoutSeconds: 900`. Do not dispatch it again while it runs.
+- `PAUSED` means the crawl waits for a person at a login, a code or a CAPTCHA: give the user the Commander link right away.
+- When it finishes, Wopee.io runs up to 4 of the new test cases by itself. Get their verdicts with `wopee_wait_for_execution`, using the run UUIDs in the answer.
 - To build tests from the user's own spec instead, create a suite with `wopee_create_blank_suite`, then `wopee_generate_artifact` (`APP_CONTEXT` first, then `USER_STORIES_WITH_TEST_CASES`) or `wopee_update_artifact` with your own content.
 
 ## Check screenshots visually
@@ -92,7 +99,7 @@ The table is generated from the server's tool and prompt definitions.
 
 <!-- generated:tools start (npm run skill) -->
 
-### Tools (20)
+### Tools (21)
 
 | Tool | Access | What it does |
 | --- | --- | --- |
@@ -102,6 +109,7 @@ The table is generated from the server's tool and prompt definitions.
 | `wopee_fetch_recent_executions` | read | Fetch the most recent test case executions for the current project (up to 20, newest first). |
 | `wopee_fetch_test_inventory` | read | The authoritative tool for how many tests exist and their latest status. |
 | `wopee_wait_for_execution` | read | Wait for runs started with wopee_dispatch_agent to finish and return their verdicts, so the user gets the result in the same conversation. |
+| `wopee_wait_for_analysis` | read | Wait for an analysis started with wopee_dispatch_analysis to finish and return its result: whether the crawl worked, whether test cases are ready, and the runs Wopee.io started from them. |
 | `wopee_fetch_variables` | read | Read the run-time variables (additionalVariables) that drive analysis/agent runs, at either level. |
 | `wopee_update_variables` | write | Upsert the run-time variables (additionalVariables) that drive analysis/agent runs, at either level. |
 | `wopee_setup_check` | read | Verify that Wopee.io is connected: returns the project name and UUID, app URL, plan, steps left, reset time and the Commander link for the project of WOPEE_API_KEY, and names the problem when the key belongs to another project than WOPEE_PROJECT_UUID, the UUID is missing or the key is rejected. |

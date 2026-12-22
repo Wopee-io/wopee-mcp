@@ -13,6 +13,8 @@ export interface WaitDeps<T extends RunState> {
   now: () => number;
   sleep: (ms: number) => Promise<void>;
   cancelled: () => boolean;
+  /** Called on every check that finds a run still going. */
+  onWaiting?: (waitedMs: number, runs: T[]) => void;
 }
 
 /** A run waiting for a free runner has not finished either. */
@@ -30,7 +32,7 @@ export async function waitForRuns<T extends RunState>(
     timeoutMs,
     intervalMs,
   }: { uuids?: string[]; timeoutMs: number; intervalMs: number },
-  { fetchRuns, now, sleep, cancelled }: WaitDeps<T>,
+  { fetchRuns, now, sleep, cancelled, onWaiting }: WaitDeps<T>,
 ): Promise<WaitOutcome<T>> {
   const start = now();
   let watched = uuids && uuids.length > 0 ? new Set(uuids) : undefined;
@@ -46,6 +48,7 @@ export async function waitForRuns<T extends RunState>(
     if (!runs.some(stillRunning)) return { kind: "finished", runs, waitedMs };
     const left = timeoutMs - waitedMs;
     if (left <= 0 || cancelled()) return { kind: "running", runs, waitedMs };
+    onWaiting?.(waitedMs, runs);
     await sleep(Math.min(intervalMs, left));
   }
 }

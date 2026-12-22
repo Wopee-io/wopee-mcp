@@ -72,7 +72,7 @@ The files are read on every call, so a tool works as soon as `.env` is in place,
 
 ### Verify the connection
 
-Your client should list the `wopee` server with **20 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
+Your client should list the `wopee` server with **21 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
 
 ```
 How many tests do I have in Wopee.io, and which ones have never run?
@@ -89,11 +89,12 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_fetch_test_inventory` | Counts tests per analysis with the latest status of each, including never-run ones (`NOT_RUN`) | read | seconds |
 | `wopee_fetch_analysis_suites` | Lists analysis suites with their UUIDs, identifiers (`A001`) and status | read | seconds |
 | `wopee_create_blank_suite` | Creates an empty analysis suite for tests you write or generate yourself | write | seconds |
-| `wopee_dispatch_analysis` | Creates a suite and starts the crawl that explores the app and generates tests. Optional instructions, variables, rerun of an existing analysis | write | **async**, minutes |
+| `wopee_dispatch_analysis` | Creates a suite and starts the crawl that explores the app and generates tests. Optional [start URL, test login, cookie choice](#analyze-your-app-from-the-agent), instructions, variables, rerun of an existing analysis | write | **async**, minutes |
 | `wopee_dispatch_agent` | Starts the testing agent on chosen test cases of an analysis. Returns run handles, not results | write | **async**, minutes |
 | `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status, a short report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
 | `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
-| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 200) so the agent calls it again. Lets a chat get the verdict without a second prompt. The finished answer carries the [run and screenshot links](#run-and-screenshot-links) | read | up to `timeoutSeconds` |
+| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 1200, over the remote server 200) so the agent calls it again. Lets a chat get the verdict without a second prompt. The finished answer carries the [run and screenshot links](#run-and-screenshot-links) | read | up to `timeoutSeconds` |
+| `wopee_wait_for_analysis` | Waits for an analysis to finish and returns its result, or "still running" after `timeoutSeconds` (default 50, max 1200, over the remote server 200). Also returns when the crawl waits for a person at a login or CAPTCHA | read | up to `timeoutSeconds` |
 | `wopee_fetch_artifact` | Reads `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES`, `PLAYWRIGHT_CODE` or `PROJECT_CONTEXT` | read | seconds |
 | `wopee_update_artifact` | Replaces one of those artifacts with content from the agent (whole file, not a patch) | write | seconds |
 | `wopee_generate_artifact` | Generates app context, user stories, test cases or steps with Wopee.io's AI | write | up to 5 min; `async: true` for large `TEST_CASES` |
@@ -166,10 +167,21 @@ The whole recipe, with the pasted prompt: [Issue trackers](https://docs.wopee.io
 ## Typical workflow
 
 1. **See what you have:** `wopee_fetch_test_inventory` (read-only), then `wopee_fetch_analysis_suites` for suite UUIDs and analysis identifiers.
-2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. Poll `wopee_fetch_analysis_suites` until it finishes (several minutes); a `crawlOutcome` on the analysis means its crawl failed or generated nothing, and says why and how to rerun it. Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
+2. **No tests yet?** `wopee_dispatch_analysis` crawls the app and generates user stories and test cases. `wopee_wait_for_analysis` waits for it (several minutes) and says whether test cases are ready, or why the crawl failed and how to rerun it. Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
 3. **Run tests:** `wopee_dispatch_agent` with the analysis suite UUID, analysis identifier and test cases. It returns at once with run handles, not the verdict.
 4. **Read the verdict:** `wopee_wait_for_execution` with the run handles waits until the runs finish and returns the verdicts; call it again while it answers "still running". Clients that cannot wait poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s instead.
 5. **Report failures:** `wopee_create_github_issue` with the failed run's `executedTestCaseUuid` files it with the failing step, screenshot and a link to the run.
+
+### Analyze your app from the agent
+
+Name the app, and a test account if it needs a login:
+
+> Analyze https://staging.example.com with Wopee.io, decline the cookies, and tell me when the tests are ready.
+
+- **Inputs:** `startingUrl` (default: the app URL of the project), `username` and `password`, `cookiesPreference` (`ACCEPT_ALL`, `DECLINE_ALL`, `IGNORE`). What you type in the chat is sent to your AI client's model, so use a test account only. To keep a password out of the chat, set `TESTING_USERNAME` and `TESTING_PASSWORD` as project variables in Commander and leave both inputs out.
+- **Free plan:** your first analysis and the tests it runs by itself use no steps.
+- **One call or several:** clients without a short tool-call limit, such as Claude Code, can wait for the whole analysis in one `wopee_wait_for_analysis` call (`timeoutSeconds: 900`). Others call it again while it answers "still running". Clients that ask for MCP progress notifications get one per check from the local server.
+- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. A demo analysis uses the free first one too.
 
 ### Visual checks
 
