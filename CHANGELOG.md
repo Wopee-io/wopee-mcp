@@ -1,3 +1,10 @@
+## [1.51.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.51.0...v1.51.1) (2026-12-22)
+
+
+### Bug Fixes
+
+  **tools:**say that the first analysis is free on the Free plan (backlog[#5421](https://github.com/Wopee-io/wopee-mcp/issues/5421)) ([#126](https://github.com/Wopee-io/wopee-mcp/issues/126))([0038051](https://github.com/Wopee-io/wopee-mcp/commit/00380511d04fa6940f09948ff2256ffab1299a4a))
+
 # [1.51.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.50.0...v1.51.0) (2026-12-22)
 
 
