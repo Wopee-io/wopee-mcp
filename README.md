@@ -72,7 +72,7 @@ The files are read on every call, so a tool works as soon as `.env` is in place,
 
 ### Verify the connection
 
-Your client should list the `wopee` server with **20 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
+Your client should list the `wopee` server with **21 tools** starting with `wopee_` (`/mcp` in Claude Code). Then ask:
 
 ```
 How many tests do I have in Wopee.io, and which ones have never run?
@@ -93,7 +93,8 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_dispatch_agent` | Starts the testing agent on chosen test cases of an analysis. Returns run handles, not results | write | **async**, minutes |
 | `wopee_fetch_recent_executions` | The 20 newest runs in the project with verdict or status, a short report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
 | `wopee_fetch_executed_test_cases` | Full results of the runs of one analysis, with the agent's report and the [run and screenshot links](#run-and-screenshot-links) | read | seconds |
-| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 200) so the agent calls it again. Lets a chat get the verdict without a second prompt. The finished answer carries the [run and screenshot links](#run-and-screenshot-links) | read | up to `timeoutSeconds` |
+| `wopee_wait_for_execution` | Waits for runs to finish and returns their verdicts, or "still running" after `timeoutSeconds` (default 50, max 1200, over the remote server 200) so the agent calls it again. Lets a chat get the verdict without a second prompt. The finished answer carries the [run and screenshot links](#run-and-screenshot-links) | read | up to `timeoutSeconds` |
+| `wopee_wait_for_analysis` | Waits for an analysis to finish and returns its result, or "still running" after `timeoutSeconds` (default 50, max 1200, over the remote server 200). Also returns when the crawl waits for a person at a login or CAPTCHA | read | up to `timeoutSeconds` |
 | `wopee_fetch_artifact` | Reads `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES`, `PLAYWRIGHT_CODE` or `PROJECT_CONTEXT` | read | seconds |
 | `wopee_update_artifact` | Replaces one of those artifacts with content from the agent (whole file, not a patch) | write | seconds |
 | `wopee_generate_artifact` | Generates app context, user stories, test cases or steps with Wopee.io's AI | write | up to 5 min; `async: true` for large `TEST_CASES` |
@@ -166,7 +167,7 @@ The whole recipe, with the pasted prompt: [Issue trackers](https://docs.wopee.io
 ## Typical workflow
 
 1. **See what you have:** `wopee_fetch_test_inventory` (read-only), then `wopee_fetch_analysis_suites` for suite UUIDs and analysis identifiers.
-2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. Poll `wopee_fetch_analysis_suites` until it finishes (several minutes); a `crawlOutcome` on the analysis means its crawl failed or generated nothing, and says why and how to rerun it. Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
+2. **No tests yet?** `wopee_dispatch_analysis` crawls the app from the project's starting URL and generates user stories and test cases. `wopee_wait_for_analysis` waits for it (several minutes) and says whether test cases are ready, or why the crawl failed and how to rerun it. A client without a short tool-call limit, such as Claude Code, can wait for the whole analysis in one call (`timeoutSeconds: 900`). Or create a blank suite with `wopee_create_blank_suite` and fill it with `wopee_update_artifact` / `wopee_generate_artifact`.
 3. **Run tests:** `wopee_dispatch_agent` with the analysis suite UUID, analysis identifier and test cases. It returns at once with run handles, not the verdict.
 4. **Read the verdict:** `wopee_wait_for_execution` with the run handles waits until the runs finish and returns the verdicts; call it again while it answers "still running". Clients that cannot wait poll `wopee_fetch_recent_executions` or `wopee_fetch_executed_test_cases` every 30-60 s instead.
 5. **Report failures:** `wopee_create_github_issue` with the failed run's `executedTestCaseUuid` files it with the failing step, screenshot and a link to the run.

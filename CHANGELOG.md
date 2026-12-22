@@ -1,3 +1,41 @@
+# [1.51.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.50.0...v1.51.0) (2026-12-22)
+
+
+### Features
+
+  **tools:**choose the start URL and cookie answer of an analysis (backlog[#5052](https://github.com/Wopee-io/wopee-mcp/issues/5052))([510550c](https://github.com/Wopee-io/wopee-mcp/commit/510550c528f45154c7af731c13f74856b4b997ee))
+wopee_dispatch_analysis could only crawl the project's own URL, so an agent
+could not analyze a fresh preview or staging deployment.
+
+- It takes startingUrl and cookiesPreference.
+- The skill and the README say to set the test login as variables in
+  Commander, so no password goes through the chat, and name the two demo apps
+  for users without a public URL.
+  **tools:**wait for an analysis to finish (backlog[#5052](https://github.com/Wopee-io/wopee-mcp/issues/5052))([7d56dc6](https://github.com/Wopee-io/wopee-mcp/commit/7d56dc6c583e43cffdaa1cd62522f3b9da146239))
+After wopee_dispatch_analysis an agent had to poll
+wopee_fetch_analysis_suites by hand, and many stop before the result.
+
+- wopee_wait_for_analysis waits up to 1200 s (200 s over the remote server)
+  and returns the result: test cases ready or why not, and the runs Wopee.io
+  started by itself.
+- It returns early when the crawl waits for a person at a login, a code or a
+  CAPTCHA, with the Commander link to it.
+- The answer of a dispatch points to it.
+
+# [1.50.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.49.0...v1.50.0) (2026-12-22)
+
+
+### Features
+
+  **tools:**wait up to 20 minutes for runs, with progress notifications (backlog[#5052](https://github.com/Wopee-io/wopee-mcp/issues/5052))([e4c43ca](https://github.com/Wopee-io/wopee-mcp/commit/e4c43cab719cdd9f001508beee7e7c6b3c08814b))
+wopee_wait_for_execution returned after 200 s at most and said nothing while
+it waited.
+
+- It can wait up to 1200 s. The remote server still answers within 200 s.
+- It sends MCP progress notifications to clients that ask for them.
+- The timeout description tells an agent that cannot keep calling to ask for
+  a longer wait.
+
 # [1.49.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.48.0...v1.49.0) (2026-12-22)
 
 

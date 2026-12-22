@@ -28,6 +28,6 @@ test("returns the suite UUID, analysis identifier and status of the started anal
 test("tells the caller how to follow the crawl", () => {
   const out = formatAnalysisDispatched(suite);
 
-  assert.match(out, /wopee_fetch_analysis_suites every 30-60 s/);
+  assert.match(out, /wopee_wait_for_analysis with suiteUuid "11111111-2222-3333-4444-555555555555"/);
   assert.match(out, /5-10 minutes/);
 });
