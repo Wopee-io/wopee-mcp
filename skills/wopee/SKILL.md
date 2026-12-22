@@ -59,10 +59,10 @@ After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_
 
 ## Check screenshots visually
 
-When the user wants a screenshot compared with its baseline (for example one you took with Playwright), use the visual tools. They need the local server: a remote connection does not offer them.
+When the user wants a screenshot compared with its baseline (for example one you took with Playwright), use the visual tools.
 
 1. `wopee_start_visual_run` with a `name` (and `branch`, default `master`). Each call opens a new run; keep its `runId`.
-2. `wopee_check_visual` for each PNG: `runId`, `scenario`, `step` and `imagePath`, a file inside the workspace. The image is uploaded to Wopee.io.
+2. `wopee_check_visual` for each PNG: `runId`, `scenario`, `step` and `imagePath`, a file inside the workspace. The image is uploaded to Wopee.io. Over a remote connection the tool takes `index` instead: first run the `upload.command` that `wopee_start_visual_run` returned for the PNG, with an index you pick, then check that index. Uploads end at `upload.expiresAt`; after that, start a new run.
 3. `wopee_finish_visual_run` with the `runId` when every screenshot is checked. It returns counts by status and the run's Commander link.
 
 Report each status as the tool's `meaning` says. `ok` and `approved` are passes and `failed` is a fail. `new` (no baseline yet) and `unresolved` (differs from the baseline) are neither a pass nor a fail: both wait for a person to approve or reject them in Commander, so give the `url`. A `new` screenshot becomes the baseline only once approved; until then every check of that step stays `new`. After the user reviews in Commander, call `wopee_finish_visual_run` again to count the decisions. To read a run without closing it (is it still open, what is its pass rate), call `wopee_fetch_visual_run`; it has no counts by status. `wopee_start_visual_run` refuses a `runId` the project does not have and opens nothing. Screenshots taken on the user's machine rarely match baselines taken in CI; compare local screenshots with local baselines.

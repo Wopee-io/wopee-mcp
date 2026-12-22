@@ -382,7 +382,7 @@ export const SetupCheck = `
 `;
 
 // Visual runs: the integration operations the SDKs use (docs.wopee.io/graphql-api).
-export const CreateIntegrationSuite = `
+const createIntegrationSuite = (fields: string) => `
   mutation CreateIntegrationSuite(
     $projectUuid: ID!
     $name: String!
@@ -400,10 +400,20 @@ export const CreateIntegrationSuite = `
       suiteRunningStatus
       suiteIntegrationConfig {
         branchName
-      }
+      }${fields}
     }
   }
 `;
+
+export const CreateIntegrationSuite = createIntegrationSuite("");
+
+/** Also asks how to upload screenshots to the run, for an agent whose files this server cannot read. */
+export const CreateIntegrationSuiteWithUpload = createIntegrationSuite(`
+      uploadWindow {
+        url
+        credential
+        expiresAt
+      }`);
 
 export const CreateIntegrationScenario = `
   mutation CreateIntegrationScenario($projectUuid: ID!, $suiteUuid: ID!, $name: String) {

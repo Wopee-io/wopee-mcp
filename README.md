@@ -104,10 +104,10 @@ All tools except `wopee_search_docs` work in the project set by `WOPEE_PROJECT_U
 | `wopee_send_chat_message` | Posts to the project chat. Offered only inside the Commander Assistant, never with a project API key or over the remote server | write | seconds |
 | `wopee_read_chat_history` | Reads the project chat. Offered only inside the Commander Assistant, never with a project API key or over the remote server | read | seconds |
 | `wopee_search_docs` | Searches the Wopee.io docs (docs.wopee.io) and returns the best matching sections with their page URL. Needs no API key or project; cached for an hour | read | seconds |
-| `wopee_start_visual_run` | Opens a new visual run on a branch (default `master`) and returns its `runId`, or joins an existing run; a `runId` the project does not have is an error. Local server only | write | seconds |
-| `wopee_check_visual` | Uploads a PNG from the workspace and compares it with its baseline: status, diff percentage, checkpoint and Commander link. Local server only | write | seconds, up to 3 min |
-| `wopee_fetch_visual_run` | Reads a visual run without closing it: name, branch, status and pass rate. Local server only | read | seconds |
-| `wopee_finish_visual_run` | Closes the run and returns its steps and scenarios counted by status, with the run's Commander link. Local server only | write | seconds |
+| `wopee_start_visual_run` | Opens a new visual run on a branch (default `master`) and returns its `runId`, or joins an existing run; a `runId` the project does not have is an error. Over the remote server it also returns how to [upload screenshots](#over-the-remote-server) | write | seconds |
+| `wopee_check_visual` | Compares a PNG with its baseline: status, diff percentage, checkpoint and Commander link. The local server reads the PNG from the workspace; over the remote server the agent [uploads it first](#over-the-remote-server) | write | seconds, up to 3 min |
+| `wopee_fetch_visual_run` | Reads a visual run without closing it: name, branch, status and pass rate | read | seconds |
+| `wopee_finish_visual_run` | Closes the run and returns its steps and scenarios counted by status, with the run's Commander link | write | seconds |
 
 `wopee_generate_artifact` types: `APP_CONTEXT`, `GENERAL_USER_STORIES`, `USER_STORIES_WITH_TEST_CASES`, `TEST_CASES`, `TEST_CASE_STEPS`, `REUSABLE_TEST_CASES`, `REUSABLE_TEST_CASE_STEPS`. Generate in that order. `USER_STORIES_WITH_TEST_CASES` rebuilds every user story and test case of the suite, and `TEST_CASES` with `mode: CREATE` replaces test cases with their run history; use them on an existing suite only when you mean it.
 
@@ -173,13 +173,23 @@ The whole recipe, with the pasted prompt: [Issue trackers](https://docs.wopee.io
 
 ### Visual checks
 
-The visual tools compare screenshots your agent already has, for example from Playwright, with their baselines in Commander, through the same API the Wopee.io SDKs use. They read the PNG from your workspace, so only the local (stdio) server offers them. Ask for example:
+The visual tools compare screenshots your agent already has, for example from Playwright, with their baselines in Commander, through the same API the Wopee.io SDKs use. Ask for example:
 
 > Take screenshots of the checkout pages with Playwright and check them visually with Wopee.io.
 
 The agent calls `wopee_start_visual_run`, then `wopee_check_visual` for each screenshot, then `wopee_finish_visual_run`. `new` means there is no baseline yet, and `unresolved` means the screenshot differs from it; neither is a pass or a fail. Both wait for someone to approve or reject them in Commander: an approved `new` screenshot becomes the baseline, and the next check compares with it. Calling `wopee_finish_visual_run` again later counts those decisions. To see whether a run is still open, or its pass rate, without closing it, the agent calls `wopee_fetch_visual_run`. Screenshots taken on your machine rarely match baselines taken in CI, so keep local and CI baselines apart (for example on their own branch).
 
-Good to know:
+#### Over the remote server
+
+The remote server cannot read your files, so the agent uploads each screenshot straight to the Wopee.io api, and needs a shell with `curl` for it:
+
+1. `wopee_start_visual_run` returns an `upload.command`, one credential for the whole run and `expiresAt`, one hour ahead.
+2. The agent runs the command for each PNG with an index it picks, for example `<url>/1.png`. The page's HTML can go to the same index as `1.html`.
+3. `wopee_check_visual` takes that `index` instead of a file path.
+
+After `expiresAt` an upload is refused and the agent starts a new run. Uploaded files are temporary; results already in Commander stay. The connection needs **Read and write** access, and its user must be an admin of the project.
+
+### Good to know
 
 - **Your app must be reachable from Wopee.io.** Tests run in the cloud, so `localhost` does not work; use a public or staging URL.
 - **Usage counts.** Runs started through MCP count toward the plan of the user who created the API key. When the limit is reached, calls return `[USAGE_LIMIT_EXCEEDED]` with the time the limit resets.

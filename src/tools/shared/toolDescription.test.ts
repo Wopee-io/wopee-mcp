@@ -17,3 +17,10 @@ test("the local server registers the local description", () => {
 test("a tool without a remote description keeps its own on both servers", () => {
   assert.deepEqual(configFor({ description: "one" }, { remote: true }), { description: "one" });
 });
+
+test("the hosted server registers the remote input where a tool has one", () => {
+  const tool = { description: "one", inputSchema: "local input", remoteInputSchema: "remote input" };
+
+  assert.deepEqual(configFor(tool, { remote: true }), { description: "one", inputSchema: "remote input" });
+  assert.deepEqual(configFor(tool, { remote: false }), { description: "one", inputSchema: "local input" });
+});
