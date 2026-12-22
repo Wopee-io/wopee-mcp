@@ -180,7 +180,8 @@ Name the app in your request:
 
 - **Inputs:** `startingUrl` (default: the app URL of the project) and `cookiesPreference` (`ACCEPT_ALL`, `DECLINE_ALL`, `IGNORE`).
 - **Login:** set `TESTING_USERNAME` and `TESTING_PASSWORD` of a test account in Commander (More › Settings › Environment Variables). The password then stays out of the chat.
-- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`.
+- **Free plan:** your first analysis uses no steps, once per account. Later analyses and test runs do.
+- **No public URL yet?** Try a demo app: `https://dronjo.wopee.io` or `https://www.saucedemo.com`. A demo analysis uses the free first one too.
 
 ### Visual checks
 
