@@ -1,3 +1,13 @@
+# [1.52.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.51.1...v1.52.0) (2026-12-25)
+
+
+### Features
+
+  **dispatch:**let a run choose its mode([9914cd3](https://github.com/Wopee-io/wopee-mcp/commit/9914cd39d3b9048ca64e9a181613b53d991dcb8c))
+Optional executionMode on wopee_dispatch_agent. Left out, the project's Run Mode holds.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
 ## [1.51.1](https://github.com/Wopee-io/wopee-mcp/compare/v1.51.0...v1.51.1) (2026-12-22)
 
 
