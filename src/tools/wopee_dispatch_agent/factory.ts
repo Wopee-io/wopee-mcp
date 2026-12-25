@@ -19,5 +19,6 @@ export const createDispatchAgentInput = (
         ...(stepsGenerationRequested === false && { stepsGenerationRequested }),
       }),
     ),
+    ...(input.executionMode && { executionMode: input.executionMode }),
   };
 };

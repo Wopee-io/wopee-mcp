@@ -42,3 +42,24 @@ test("true is not forwarded, so a case that has steps never gets them re-recorde
     testCaseId: "TC001",
   });
 });
+
+const mutationMode = (executionMode?: string) =>
+  DispatchAgentInputSchema.parse(
+    createDispatchAgentInput(
+      WopeeDispatchAgentInputSchema.parse({
+        suiteUuid: "analysis-1",
+        analysisIdentifier: "A001",
+        testCases: [],
+        ...(executionMode && { executionMode }),
+      }),
+    ),
+  );
+
+test("a chosen mode reaches the mutation", () => {
+  assert.equal(mutationMode("STRICT").executionMode, "STRICT");
+  assert.throws(() => mutationMode("FAST"));
+});
+
+test("without a mode nothing is sent, so the project's Run Mode holds", () => {
+  assert.equal("executionMode" in mutationMode(), false);
+});
