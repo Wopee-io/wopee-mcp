@@ -1,3 +1,13 @@
+# [1.53.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.52.0...v1.53.0) (2026-12-28)
+
+
+### Features
+
+run test cases in Hybrid mode([facd308](https://github.com/Wopee-io/wopee-mcp/commit/facd3085499bfff69702b475d69a9f52eafa999e))
+wopee_dispatch_agent accepts HYBRID as executionMode.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
 # [1.52.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.51.1...v1.52.0) (2026-12-25)
 
 
