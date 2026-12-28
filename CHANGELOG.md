@@ -1,3 +1,19 @@
+# [1.54.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.53.0...v1.54.0) (2026-12-28)
+
+
+### Features
+
+explain test cases that Strict mode refused([4a8e0ad](https://github.com/Wopee-io/wopee-mcp/commit/4a8e0ad88e0d2fb1f24d83ca2f9cdea3ea4bc970))
+Strict mode refuses a test case that needs AI instead of handing it to the
+AI agent. The run ends with the verdict NOT_RUN, and its report says why and
+which mode can run it.
+
+- describe NOT_RUN in the run, wait, results and inventory tools
+- ask the user before running a refused test case in another mode
+- print a refused run's whole report in the list of recent runs
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
 # [1.53.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.52.0...v1.53.0) (2026-12-28)
 
 
