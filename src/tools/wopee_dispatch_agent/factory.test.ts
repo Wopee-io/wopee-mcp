@@ -57,6 +57,7 @@ const mutationMode = (executionMode?: string) =>
 
 test("a chosen mode reaches the mutation", () => {
   assert.equal(mutationMode("STRICT").executionMode, "STRICT");
+  assert.equal(mutationMode("HYBRID").executionMode, "HYBRID");
   assert.throws(() => mutationMode("FAST"));
 });
 
