@@ -34,7 +34,7 @@ export const WopeeDispatchAgentInputSchema = z.object({
     .array(SelectedTestCasesSchema)
     .describe("Chosen test cases to dispatch the agent for"),
   executionMode: ExecutionModeSchema.optional().describe(
-    "How the saved steps are performed. ADAPTIVE: the AI agent performs them and adapts to changes in the app. STRICT: they run exactly as written with no AI model, much faster; a test case that needs AI (no steps, a visual check, a step without a locator) runs with the AI agent instead. HYBRID: as STRICT, and AI does only what a step does not have saved, such as a visual check; a test case that cannot run this way (no steps, a custom step) runs with the AI agent instead. Omit it to use the project's Run Mode, unless the user asks for a mode.",
+    "How the saved steps are performed. ADAPTIVE: the AI agent performs them and adapts to changes in the app. STRICT: they run exactly as written with no AI model, much faster; a test case that needs AI (such as a visual check, or a step without a locator) is refused before its first step: its verdict is NOT_RUN, and its report says why and which mode can run it. A test case without steps runs with the AI agent, which records them; with stepsGenerationRequested: false it is refused too. HYBRID: as STRICT, and AI does only what a step does not have saved, such as a visual check; a test case that cannot run this way (no steps, a custom step) runs with the AI agent instead. Omit it to use the project's Run Mode, unless the user asks for a mode; after a NOT_RUN, ask the user before running the test case in another mode.",
   ),
 });
 

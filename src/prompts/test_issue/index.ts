@@ -62,7 +62,8 @@ Step 7: Set the label and the status.
 Remove the other of the two labels and keep every other label of the ticket: if the tracker's tool replaces the label list, read the current labels first and send the whole list. If the ticket cannot move to that status in its workflow, leave the status as it is; the comment says so.
 
 Rules:
-- A run that ended INCOMPLETE, or one a verdict gate flagged (integrityFlagged), is not a pass, in the count, in the table, in the label and in the status. Report it as it is.
+- A run that ended INCOMPLETE or NOT_RUN, or one a verdict gate flagged (integrityFlagged), is not a pass, in the count, in the table, in the label and in the status. Report it as it is.
+- NOT_RUN means Strict mode refused the test case because it needs AI. Give the reason from its report as the row's sentence, and ask the user before you run it in the mode the report names.
 - Do not close the ticket and never move it to Done. "QA passed" is as far as this goes.
 - File no separate bug unless the user asks.
 - Screenshots can show data of the app under test. Attach them only to this ticket.

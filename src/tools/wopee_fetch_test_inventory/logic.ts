@@ -48,6 +48,7 @@ export type InventoryTestCase = {
   name: string;
   kind: "REGULAR" | "REUSABLE";
   // PASSED | FAILED | INCOMPLETE | IN_QUEUE | IN_PROGRESS | FINISHED | STOPPED | NOT_RUN | UNKNOWN
+  // NOT_RUN with a run below: Strict refused that run.
   status: string;
   executedAt: string | null;
   /** uuid of the latest run — the same uuid wopee_dispatch_agent returns. */

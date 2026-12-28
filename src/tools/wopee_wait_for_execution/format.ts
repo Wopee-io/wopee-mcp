@@ -49,5 +49,5 @@ export function formatWaitOutcome<T extends Run>(
   )
     ? `\n\n${EVIDENCE_NOTE}`
     : "";
-  return `All ${runs.length} runs finished after ${seconds(outcome.waitedMs)}. agentReportStatus is the verdict; when integrityFlagged is true, a verdict gate disagreed with it (see verdictIntegrity). Full agent reports: wopee_fetch_executed_test_cases with an executedTestCaseUuid.\n${JSON.stringify(runs, null, 2)}${note}`;
+  return `All ${runs.length} runs finished after ${seconds(outcome.waitedMs)}. agentReportStatus is the verdict (NOT_RUN: Strict mode refused the test case, and its agentReport says why and which mode can run it); when integrityFlagged is true, a verdict gate disagreed with it (see verdictIntegrity). Full agent reports: wopee_fetch_executed_test_cases with an executedTestCaseUuid.\n${JSON.stringify(runs, null, 2)}${note}`;
 }

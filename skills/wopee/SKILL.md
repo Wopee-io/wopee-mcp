@@ -17,7 +17,7 @@ Do not write a config from memory. Never ask the user to paste their API key int
 
 ## Start with the inventory
 
-Call `wopee_fetch_test_inventory` first. It is read-only and answers "what do I have": every analysis (`A001`, `A002`, ...) with all its test cases (`US001:TC001`) and the latest status of each, including `NOT_RUN`. Use it for totals and complete lists; the two execution tools return only tests that have run.
+Call `wopee_fetch_test_inventory` first. It is read-only and answers "what do I have": every analysis (`A001`, `A002`, ...) with all its test cases (`US001:TC001`) and the latest status of each, including `NOT_RUN` (never run, or refused by Strict mode when it has an `executedTestCaseUuid`). Use it for totals and complete lists; the two execution tools return only tests that have run.
 
 - `UNKNOWN` means the run history could not be read; do not report those tests as not run.
 - `verdictGateDisagreed: true` on a `PASSED` test: report it next to the pass.
@@ -36,7 +36,7 @@ The `run-test` prompt walks through the same steps.
 `wopee_dispatch_agent` returns at once with run handles (`executedTestCaseUuid`, `runName`), not a result. Do not report a pass or fail from it.
 
 - Poll `wopee_fetch_recent_executions` (or `wopee_fetch_executed_test_cases` with the analysis suite UUID) every 30-60 seconds. A test run usually takes a few minutes.
-- The verdict is `PASSED`, `FAILED` or `INCOMPLETE`. `INCOMPLETE` means the run never established a result (for example an infrastructure error); it says nothing about the app.
+- The verdict is `PASSED`, `FAILED`, `INCOMPLETE` or `NOT_RUN`. `INCOMPLETE` means the run never established a result (for example an infrastructure error); it says nothing about the app. `NOT_RUN` means Strict mode refused the test case because it needs AI: give the reason from its report, and ask the user before you run it in the mode the report names (`executionMode` on `wopee_dispatch_agent`).
 - While there is no verdict yet, the status is `IN_QUEUE` or `IN_PROGRESS`. Runs in a project queue one after another.
 - Fetch results with the analysis suite UUID that `wopee_dispatch_agent` and `wopee_fetch_recent_executions` print (`analysisSuiteUuid`), never a run's own suite UUID.
 - If you stop waiting, tell the user the run is still going and that you can check again.
@@ -47,7 +47,7 @@ Report the verdict per test case with the agent's report in one or two sentences
 
 ## File failures
 
-After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_issue` with a title, your summary as `body`, and the run's `executedTestCaseUuid`; Wopee.io adds the failing step, expected vs actual, the screenshot and a link to the run. It needs a GitHub repository connected to the project. Do not file `INCOMPLETE` runs as app bugs.
+After a `FAILED` verdict, offer to file it. On a yes, call `wopee_create_github_issue` with a title, your summary as `body`, and the run's `executedTestCaseUuid`; Wopee.io adds the failing step, expected vs actual, the screenshot and a link to the run. It needs a GitHub repository connected to the project. Do not file `INCOMPLETE` or `NOT_RUN` runs as app bugs.
 
 ## No tests yet
 

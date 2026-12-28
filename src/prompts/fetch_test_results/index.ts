@@ -40,7 +40,7 @@ export const fetchTestResults = {
             - User story ID
             - Test case ID
             - Execution status
-            - Agent report status (PASSED/FAILED or N/A)
+            - Agent report status (PASSED/FAILED/INCOMPLETE/NOT_RUN or N/A)
             - Code report status (PASSED/FAILED or N/A)
 
           ### Example:
@@ -58,6 +58,7 @@ export const fetchTestResults = {
           ## Important Notes:
             - If a test case's executionStatus is IN_PROGRESS, note that results are not yet available.
             - Use "N/A" for report statuses that are null (not yet available).
+            - NOT_RUN means Strict mode refused the test case because it needs AI: it is neither a pass nor a fail. Give the reason from its report below the tables.
             - Group test cases by user story within each suite.
           `,
         },

@@ -64,6 +64,15 @@ test("a cut-short report says where the full one is", () => {
   );
 });
 
+test("the report of a test case Strict refused is printed whole, with the reason", () => {
+  const out = formatRecentExecutions([
+    run({ agentReport: LONG_REPORT, agentReportStatus: "NOT_RUN" as any }),
+  ]);
+
+  assert.match(out, /→ NOT_RUN/);
+  assert.match(out, /All six steps passed\./);
+});
+
 test("a short report is printed whole", () => {
   const out = formatRecentExecutions([run({ agentReport: "Passed." })]);
 
