@@ -141,7 +141,8 @@ test("test-issue follows the published recipe: tools in order, names, labels and
     "agentReportStatus is PASSED, and none of those runs has integrityFlagged true: label 'wopee-passed', status \"QA passed\"",
     "'wopee-failed', status \"QA failed\"",
     "send the whole list",
-    "A run that ended INCOMPLETE, or one a verdict gate flagged (integrityFlagged), is not a pass, in the count, in the table, in the label and in the status",
+    "A run that ended INCOMPLETE or NOT_RUN, or one a verdict gate flagged (integrityFlagged), is not a pass, in the count, in the table, in the label and in the status",
+    "ask the user before you run it in the mode the report names",
     "never move it to Done",
   ]) {
     assert.ok(text.includes(part), part);

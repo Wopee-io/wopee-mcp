@@ -22,7 +22,7 @@ export function formatRecentExecutions(
   for (const tc of executions) {
     // The verdict first. A run whose agent threw is FAILED underneath but INCOMPLETE on top,
     // and reporting it as FAILED tells the user their app is broken.
-    const status = tc.agentReportStatus ?? tc.executionStatus;
+    const status: string = tc.agentReportStatus ?? tc.executionStatus;
 
     lines.push(
       `- ${tc.userStoryId}:${tc.testCaseId} [${tc.analysisIdentifier}] → ${status} (${tc.updatedAt})`,
@@ -36,10 +36,11 @@ export function formatRecentExecutions(
     );
 
     // Any report, not only a FINISHED run's: an incomplete run's report is what names the
-    // infrastructure error behind it.
+    // infrastructure error behind it. The report of a test case Strict refused is short, and the
+    // reason comes after the preview would end, so it is printed whole.
     if (tc.agentReport) {
       lines.push(
-        tc.agentReport.length > REPORT_PREVIEW_LENGTH
+        status !== "NOT_RUN" && tc.agentReport.length > REPORT_PREVIEW_LENGTH
           ? `  Report (first ${REPORT_PREVIEW_LENGTH} characters): ${tc.agentReport.slice(0, REPORT_PREVIEW_LENGTH)}...`
           : `  Report: ${tc.agentReport}`,
       );
