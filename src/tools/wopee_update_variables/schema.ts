@@ -21,6 +21,16 @@ export const WopeeUpdateVariablesInputSchema = z.object({
     ),
 });
 
+/** The same input over a remote connection, which takes no secret values. */
+export const WopeeUpdateVariablesRemoteInputSchema =
+  WopeeUpdateVariablesInputSchema.extend({
+    variables: z
+      .array(AdditionalVariableSchema)
+      .describe(
+        "Variables to upsert, non-secret values only. Each needs an uppercase key (e.g. BASE_URL) and a non-empty value. Merge semantics: keys listed here are added or overwritten; existing keys not listed here are preserved.",
+      ),
+  });
+
 export type WopeeUpdateVariablesInput = z.infer<
   typeof WopeeUpdateVariablesInputSchema
 >;

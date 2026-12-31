@@ -76,6 +76,12 @@ test("a remote connection is reported without API key advice", () => {
   assert.doesNotMatch(text, /API key|WOPEE_/);
 });
 
+test("only a remote connection gets the link to set secrets: the local server takes them", () => {
+  const link = `${data.commanderUrl}&settings=env_variables`;
+  assert.ok(formatSetupCheck(data, data.projectUuid, { remote: true }).includes(link));
+  assert.ok(!formatSetupCheck(data, data.projectUuid).includes(link));
+});
+
 test("the free plan reads Free, never its trial id, on both servers", () => {
   for (const remote of [false, true]) {
     const text = formatSetupCheck({ ...data, plan: "FREE_TRIAL" }, data.projectUuid, { remote });

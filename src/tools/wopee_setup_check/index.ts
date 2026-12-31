@@ -2,6 +2,7 @@ import { getConfig } from "../../utils/getConfig.js";
 import { RequestError, requestClient } from "../../utils/requestClient.js";
 import { _parseError } from "../shared/helpers.js";
 import { requestWithGenerationReason } from "../shared/generationReasonFallback.js";
+import { maskUrlPasswords } from "../shared/secretVariables.js";
 import { AnalysisSuite, ToolName } from "../shared/types.js";
 import { FetchAnalysisSuites, SetupCheck } from "../shared/gql-queries.js";
 import {
@@ -46,7 +47,13 @@ export const wopeeSetupCheck = {
             : "SETUP CHECK FAILED: the api returned no project for this API key. Check WOPEE_API_KEY.",
         );
       return textResult(
-        formatSetupCheck(result.setupCheck, WOPEE_PROJECT_UUID, { remote: WOPEE_REMOTE }),
+        formatSetupCheck(
+          WOPEE_REMOTE
+            ? { ...result.setupCheck, appUrl: maskUrlPasswords(result.setupCheck.appUrl ?? "") }
+            : result.setupCheck,
+          WOPEE_PROJECT_UUID,
+          { remote: WOPEE_REMOTE },
+        ),
       );
     } catch (error) {
       if (error instanceof RequestError) {

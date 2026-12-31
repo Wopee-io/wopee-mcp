@@ -1,6 +1,7 @@
-import { requireProjectUuid } from "../../utils/getConfig.js";
+import { getConfig, requireProjectUuid } from "../../utils/getConfig.js";
 import { requestClient } from "../../utils/requestClient.js";
 import { _parseError } from "../shared/helpers.js";
+import { maskVariablesJson } from "../shared/secretVariables.js";
 import { ToolName, VariableLevel } from "../shared/types.js";
 import {
   FetchProjectVariables,
@@ -14,6 +15,10 @@ import {
 const textResult = (text: string) => ({
   content: [{ type: "text" as const, text }],
 });
+
+/** The variables as the api returns them; a remote connection gets no password inside a URL either. */
+const variablesResult = (json: string | null | undefined) =>
+  textResult(getConfig().WOPEE_REMOTE ? maskVariablesJson(json ?? "[]") : (json ?? "[]"));
 
 export const wopeeFetchVariables = {
   name: ToolName.WOPEE_FETCH_VARIABLES,
@@ -35,7 +40,7 @@ export const wopeeFetchVariables = {
           fetchSuiteVariables: string | null;
         }>(FetchSuiteVariables, { suiteUuid });
 
-        return textResult(result?.fetchSuiteVariables ?? "[]");
+        return variablesResult(result?.fetchSuiteVariables);
       }
 
       const WOPEE_PROJECT_UUID = requireProjectUuid();
@@ -44,7 +49,7 @@ export const wopeeFetchVariables = {
         fetchProjectVariables: string | null;
       }>(FetchProjectVariables, { projectUuid: WOPEE_PROJECT_UUID });
 
-      return textResult(result?.fetchProjectVariables ?? "[]");
+      return variablesResult(result?.fetchProjectVariables);
     } catch (error) {
       return _parseError(error);
     }

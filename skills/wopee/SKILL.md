@@ -78,7 +78,7 @@ Report each status as the tool's `meaning` says. `ok` and `approved` are passes 
 - Ask before every write tool (the `write` rows in the table below).
 - `wopee_generate_artifact` with `USER_STORIES_WITH_TEST_CASES`, with `TEST_CASE_STEPS`, or with `TEST_CASES` in `mode: CREATE` replaces existing tests and their run history. Use them on an existing suite only when the user asks for exactly that, and scope them with `selectedUserStories` / `selectedTestCases`. `TEST_CASES` in the default `UPDATE` mode keeps existing tests.
 - `wopee_update_artifact` replaces the whole file; fetch it first and send the full new content.
-- To point the tests at another environment, set a variable such as `BASE_URL` with `wopee_update_variables` (project or analysis level; merges, never deletes).
+- To point the tests at another environment, set a variable such as `BASE_URL` with `wopee_update_variables` (project or analysis level; merges, never deletes). Over a remote connection it refuses variables named like a secret (`TESTING_PASSWORD`, `API_KEY`) and URLs that carry a password: give the user the Commander link from its answer (or from `wopee_setup_check`) to set or change them there, never in the chat.
 
 ## When a call fails
 
