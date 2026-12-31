@@ -225,6 +225,7 @@ MCP_RESOURCE_URL=https://mcp.example.com/mcp WOPEE_AUTHORIZATION_SERVER=https://
 
 - `POST /mcp` (the path of `MCP_RESOURCE_URL`): stateless JSON responses. Without a valid `Authorization: Bearer` it answers `401` with a `WWW-Authenticate` that points at `/.well-known/oauth-protected-resource/mcp` (RFC 9728).
 - Headless clients (`claude -p`, the Agent SDK, CI) can send a project API key as the bearer token instead of signing in.
+- `wopee_update_variables` and `wopee_dispatch_analysis` refuse variables whose name marks a secret (such as `TESTING_PASSWORD`, `API_KEY` or `LOGIN_OTP`) and URLs that carry a password, so they never pass through the chat client. The answer links to the place in Commander where a project admin sets them; `wopee_setup_check` returns the link too. The local server accepts them.
 - A read-only connection lists only the tools that read. Calling a tool that writes answers `403` with `error="insufficient_scope"`.
 - One JSON-RPC message per request. Requests with an `Origin` other than the server's own are refused.
 - `GET /healthz` for the container's health check.

@@ -8,7 +8,8 @@ import { requestClient } from "../../utils/requestClient.js";
 import { requestCancelled } from "../../utils/requestSignal.js";
 import { describeCrawlOutcome } from "../shared/crawlOutcome.js";
 import { requestWithGenerationReason } from "../shared/generationReasonFallback.js";
-import { FetchAnalysisRuns, FetchAnalysisSuites, SetupCheck } from "../shared/gql-queries.js";
+import { projectUrl } from "../shared/commanderLinks.js";
+import { FetchAnalysisRuns, FetchAnalysisSuites } from "../shared/gql-queries.js";
 import { _parseError, textResult } from "../shared/helpers.js";
 import { DEFAULT_TIMEOUT_SECONDS, waitSeconds } from "../shared/waitLimits.js";
 import { AnalysisSuite, ToolName } from "../shared/types.js";
@@ -63,15 +64,10 @@ export const wopeeWaitForAnalysis = {
   },
 };
 
-/** The live crawl in Commander, or null: the link is an extra, and an older api or a session has no setupCheck. */
+/** The live crawl in Commander, or null when the project's link is unknown. */
 async function crawlUrl(suiteUuid: string, crawlUuid: string): Promise<string | null> {
-  try {
-    const result = await requestClient<{ setupCheck: { commanderUrl: string } | null }>(SetupCheck, {});
-    const url = result?.setupCheck?.commanderUrl;
-    return url ? `${url}&tab=ANALYSIS&analysisId=${suiteUuid}&cockpit=${crawlUuid}` : null;
-  } catch {
-    return null;
-  }
+  const url = await projectUrl();
+  return url && `${url}&tab=ANALYSIS&analysisId=${suiteUuid}&cockpit=${crawlUuid}`;
 }
 
 /** Best effort: the suite alone says when the analysis is done. */

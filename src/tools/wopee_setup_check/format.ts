@@ -1,4 +1,4 @@
-// Pure formatting of the wopee_setup_check answer. No runtime imports (loads under `node --test`).
+// Pure formatting of the wopee_setup_check answer (loads under `node --test`).
 
 export type SetupCheckData = {
   projectUuid: string;
@@ -53,7 +53,12 @@ export function formatSetupCheck(
     `Commander: ${d.commanderUrl}`,
   ];
 
-  if (remote) return ["CONNECTED: this connection works.", ...lines].join("\n");
+  if (remote)
+    return [
+      "CONNECTED: this connection works.",
+      ...lines,
+      `Environment Variables (passwords and other secrets are set here, by a project admin): ${d.commanderUrl}&settings=env_variables`,
+    ].join("\n");
 
   if (!configuredUuid) {
     return [

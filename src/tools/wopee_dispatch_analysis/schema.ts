@@ -4,6 +4,7 @@ import {
   AdditionalVariableSchema,
   CookiesPreference,
 } from "../shared/schemas.js";
+import { COMMANDER_VARIABLES } from "../shared/secretVariables.js";
 
 enum RerunMode {
   FULL = "FULL",
@@ -38,14 +39,15 @@ const WopeeRerunOptionsSchema = z.object({
     ),
 });
 
+const STARTING_URL =
+  "Full URL the crawl starts from, e.g. a preview or staging deployment. Default: the app URL in the project settings. It must be reachable from the internet: localhost and private addresses are not.";
+
 export const WopeeDispatchAnalysisInputSchema = z.object({
   startingUrl: z
     .string()
     .regex(/^https?:\/\/\S+$/i, "Must be a full URL starting with http:// or https://")
     .nullish()
-    .describe(
-      "Full URL the crawl starts from, e.g. a preview or staging deployment. Default: the app URL in the project settings. It must be reachable from the internet: localhost and private addresses are not.",
-    ),
+    .describe(STARTING_URL),
   cookiesPreference: z
     .enum(CookiesPreference)
     .nullish()
@@ -66,6 +68,26 @@ export const WopeeDispatchAnalysisInputSchema = z.object({
     "If provided, reruns an existing analysis suite instead of creating a new one. Requires suiteUuid, analysisIdentifier, and mode.",
   ),
 });
+
+/** The same input over a remote connection, which takes no secret values. */
+export const WopeeDispatchAnalysisRemoteInputSchema =
+  WopeeDispatchAnalysisInputSchema.extend({
+    startingUrl: WopeeDispatchAnalysisInputSchema.shape.startingUrl.describe(
+      `${STARTING_URL} A URL with a password in it (https://user:password@…) is refused.`,
+    ),
+    additionalInstructions: z
+      .string()
+      .nullish()
+      .describe(
+        "Additional instructions for the agent. Never a password or other secret value.",
+      ),
+    additionalVariables: z
+      .array(AdditionalVariableSchema)
+      .nullish()
+      .describe(
+        `Additional environment variables for the analysis, non-secret values only. Each variable needs a key (uppercase, e.g. BASE_URL) and a non-empty value. A password, API key, token or one-time code is refused by its variable name: the user sets it in ${COMMANDER_VARIABLES}.`,
+      ),
+  });
 
 export type DispatchAnalysisInput = z.infer<typeof DispatchAnalysisInputSchema>;
 export type WopeeDispatchAnalysisInput = z.infer<
