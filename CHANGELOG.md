@@ -1,3 +1,26 @@
+# [1.55.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.54.0...v1.55.0) (2026-12-31)
+
+
+### Features
+
+refuse secret values over a remote connection([adb129b](https://github.com/Wopee-io/wopee-mcp/commit/adb129b41b8b30854244297650568870abacb862))
+Over the hosted server, wopee_update_variables and the additionalVariables
+of wopee_dispatch_analysis accepted passwords, API keys and one-time codes,
+so the chat client kept them. OpenAI's plugin rules forbid collecting them
+(4.2b).
+
+- refuse the whole call when a variable holds a secret, and link to the
+  Commander page where the user sets it
+- recognize a secret by the variable's name, with the rule the api masks
+  variables with, and a password inside a URL
+- refuse a startingUrl that carries a password
+- mask a password inside a stored URL in wopee_fetch_variables and
+  wopee_setup_check
+- return the Commander link from wopee_setup_check too, so a user can ask to
+  change a password
+- say so in the remote tool descriptions, wopee_generate_artifact included
+- leave the local server as it is
+
 # [1.54.0](https://github.com/Wopee-io/wopee-mcp/compare/v1.53.0...v1.54.0) (2026-12-28)
 
 
